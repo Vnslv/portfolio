@@ -112,7 +112,7 @@ Tickets run in order; several change the same files. One ticket per session and 
 - [x] T13 About text in the intro, sky theme, tab icon (SITE-01, SITE-02, THEME-01, NFR-01, NFR-04) -> tickets/13-about.md
 - [x] T14 Motion (MOTION-01, MOTION-02, MOTION-03, NFR-08, NFR-01, NFR-04) -> tickets/14-motion.md
 - [ ] T15 Tools board (TOOL-01, SITE-01, CONT-01, NFR-01, NFR-04, NFR-08) -> tickets/15-tools.md
-- [ ] T09 Accessibility, speed, parity checks (NFR-01, NFR-04) -> tickets/09-quality.md
+- [ ] T09 Accessibility and speed checks (NFR-01, NFR-04); parity dropped by the owner 2026-12-01 -> tickets/09-quality.md
 
 ## Out Of Scope
 
