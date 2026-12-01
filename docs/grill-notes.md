@@ -90,3 +90,4 @@ Source: https://github.com/Vnslv/Vnslv. Owner's decisions on it:
 - Owner (2026-12-01): start T09 after PR #22 merges.
 - Owner (2026-12-01): T09 parity covers shared parts only: 8 px for Welcome, Awards, Projects, Links and the taskbar against board-b.html; Tools against tools-board.html; owner-approved differences (sidebar removed 2026-11-25, Tools added 2026-11-26, sky look 2026-11-26, Download Resume label LINK-02) listed as exceptions in the ticket.
 - Owner (2026-12-01): T09 parity dropped (heights differ: real content against mock placeholders; Tools uses the page window width). Supersedes the parity-scope note above.
+- Owner (2026-12-01): accepts the page (live site, main 0651e39).
