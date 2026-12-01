@@ -18,7 +18,7 @@
 
 ## Files Allowed
 
-- `e2e/flows/quality-gate.spec.ts`, `e2e/support/parity.ts`
+- `e2e/flows/quality-gate.spec.ts`; `e2e/support/parity.ts` was used for the measurements, then removed when the owner dropped parity
 - `src/app/tokens.css` and `.module.css` files under `src/components/` (only for failures these tests show)
 
 ## Rules

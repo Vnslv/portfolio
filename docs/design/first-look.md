@@ -9,7 +9,7 @@ Flow and wireframes before styling. Requirements: `docs/PRD.md` 0.5.0. Text in `
 - Phone and desktop get equal weight (owner).
 - Responsive 90s desktop retro style (owner). Original artwork, no logos (agent proposal).
 - References picked by the agent (owner).
-- Pixel parity check and legal footer: yes. Wide-screen frames: no (owner).
+- Pixel parity check and legal footer: yes. Wide-screen frames: no (owner). (Parity later dropped by the owner, 2026-12-01.)
 
 ### Round 2 (2026-11-24)
 
@@ -55,7 +55,7 @@ Flow and wireframes before styling. Requirements: `docs/PRD.md` 0.5.0. Text in `
 
 ### For The Plan Gate
 
-- Pixel parity (owner chose it): Playwright screenshots of `docs/design/board-b.html` and the build at 390, 768, and 1280 px, both themes, structure matching within 8 px.
+- Pixel parity (owner chose it): Playwright screenshots of `docs/design/board-b.html` and the build at 390, 768, and 1280 px, both themes, structure matching within 8 px. Dropped by the owner on 2026-12-01 (real content against placeholders; see the T09 ticket).
 
 ## App Flow
 
