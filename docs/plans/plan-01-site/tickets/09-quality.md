@@ -1,4 +1,4 @@
-# Ticket 09: Accessibility, speed, and parity
+# Ticket 09: Accessibility and speed (parity dropped by the owner, 2026-12-01)
 
 **PRD IDs:** NFR-01, NFR-04
 **Route:** builder (see `docs/model-routing.md`)
