@@ -14,20 +14,52 @@ async function open(page: Page, width: number, theme: (typeof THEMES)[number]) {
 
 const firstProject = (page: Page) => page.locator('#work li[data-project] summary').first();
 
+const axe = async (page: Page) =>
+  (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations;
+
+// Opens the first project and puts the page in one known scroll state. Content scrolled behind
+// the fixed taskbar is a matter of scroll position, so it is fixed here, not excluded from axe;
+// a focused control hidden by the bar is covered by the Taskbar scroll-padding-bottom tests.
+// 'end' stops above the bar (the page's scroll-padding-bottom); 'center' left the next card's
+// small award badge under the bar at some heights.
+async function openProject(page: Page) {
+  await firstProject(page).click();
+  const panel = page.locator('#work details[open]');
+  await expect(panel).toHaveCount(1);
+  // The entrance motion must have ended (endless background loops are ignored).
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'),
+  );
+  await panel.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+}
+
 test.describe('NFR-04 acceptance 1, ticket Tests First 1: axe', () => {
   for (const theme of THEMES) {
     for (const width of [390, 1280]) {
-      for (const state of ['closed', 'open'] as const) {
-        test(`axe: no violations, ${theme}, ${width} px, project ${state}`, async ({ page }) => {
-          await open(page, width, theme);
-          if (state === 'open') {
-            await firstProject(page).click();
-            await expect(page.locator('#work details[open]')).toHaveCount(1);
-          }
-          const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-          expect(violations).toEqual([]);
-        });
-      }
+      test(`axe: no violations, ${theme}, ${width} px, project closed`, async ({ page }) => {
+        await open(page, width, theme);
+        expect(await axe(page)).toEqual([]);
+      });
+    }
+    // 1280 px at the heights where the open panel sat under the taskbar on CI.
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 700],
+      [1280, 720],
+      [1280, 760],
+      [1280, 800],
+    ] as const) {
+      test(`axe: no violations, ${theme}, ${width}x${height} px, project open`, async ({
+        page,
+      }) => {
+        await open(page, width, theme);
+        await page.setViewportSize({ width, height });
+        await openProject(page);
+        expect(await axe(page)).toEqual([]);
+      });
     }
   }
 });
@@ -36,14 +68,14 @@ test.describe('NFR-04 (supports the manual acceptance 2), ticket Tests First 2: 
   for (const width of [390, 1280]) {
     test(`Tab reaches every visible control at ${width} px`, async ({ page }) => {
       await open(page, width, 'light');
-      // Mark every visible control. Tools tiles (roving tabindex) and the unchecked radios of
+      // Mark every visible control. Tools tiles (roving tabindex, only inside #tools) and the unchecked radios of
       // the role filter (native arrow-key group) are one Tab stop each; other tests cover the rest.
       await expect(page.locator('#tools button').first()).toBeVisible();
       const total = await page.evaluate((sel) => {
         let n = 0;
         for (const el of document.querySelectorAll<HTMLElement>(sel)) {
           const skip =
-            el.getAttribute('tabindex') === '-1' ||
+            (el.getAttribute('tabindex') === '-1' && el.closest('#tools') !== null) ||
             (el instanceof HTMLInputElement && el.type === 'radio' && !el.checked);
           if (!skip && el.checkVisibility({ visibilityProperty: true })) el.dataset.q = String(n++);
         }
@@ -91,7 +123,7 @@ test.describe('NFR-04, ticket Tests First 2: Tools arrow keys', () => {
     await expect(tiles.first()).toBeVisible();
     const count = await tiles.count();
     expect(count).toBeGreaterThan(1);
-    expect(await page.locator('#tools button[tabindex="0"]').count()).toBe(1);
+    await expect(page.locator('#tools button[tabindex="0"]')).toHaveCount(1);
     await page.locator('#tools button[tabindex="0"]').focus();
     await page.keyboard.press('Home');
     const seen = new Set<number>();
@@ -113,10 +145,12 @@ test.describe('NFR-04, ticket Tests First 2: role filter arrow keys', () => {
     expect(count).toBeGreaterThan(1);
     await page.locator('#work input[type="radio"]:checked').focus();
     await page.keyboard.press('Home');
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < count - 1; i++) {
       await expect(radios.nth(i)).toBeFocused();
       await expect(radios.nth(i)).toBeChecked();
-      if (i < count - 1) await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
     }
+    await expect(radios.nth(count - 1)).toBeFocused();
+    await expect(radios.nth(count - 1)).toBeChecked();
   });
 });
