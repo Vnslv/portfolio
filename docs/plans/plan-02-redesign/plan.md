@@ -1,0 +1,42 @@
+# Plan 02: Redesign
+
+## Scope
+
+**PRD IDs:** SITE-01, SITE-04, WORK-03, WORK-04, AWARD-04, MOTION-01, MOTION-02, MOTION-03, PLAY-01, PLAY-02, PLAY-03, PLAY-04, NFR-01, NFR-09
+
+**Outcome:** both views built and reviewed on a preview deploy: the playground page on phones, the VonnOS desktop from 900 px, switchable both ways, with the terminal, secrets, trophy shelf, sound and easter eggs. Nothing is launched (plan 03).
+
+## Decisions
+
+### Round 1 (2026-12-04)
+
+- Scope: the redesign IDs of PRD 0.7.0 and 0.7.1 in one plan (owner).
+- PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07 and launch move to plan 03, after the redesign; plan 01 had deferred them to plan 02 (owner).
+- Order: page-view pieces first (T01 to T05), then the views and the desktop (T06 to T09), then the quality gate (T10). Every ticket touches shared components, so tickets run one at a time, in order (planner).
+- All tickets go to the builder; none is mechanical (planner, per `docs/model-routing.md`).
+- Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
+
+## Design Spec
+
+- Build from [board-A-redesign.html](../../design/board-A-redesign.html); all looks in [board-redesign.src.html](../../design/board-redesign.src.html); board <https://claude.ai/artifact/CjR4i542WYBxdewB21c8Yp> (private).
+- Flow, wireframes and states: [first-look.md](../../design/first-look.md), section "Redesign: PRD 0.7.0".
+- Design: [2026-12-04-interactive-redesign-design.md](../../design/2026-12-04-interactive-redesign-design.md).
+- Pixel parity is not checked (owner, 2026-12-01).
+
+## Tasks
+
+- [ ] T01 Sound engine and toggle (PLAY-03, NFR-09) -> tickets/01-sound.md
+- [ ] T02 Secrets store, tracker and toast (page view) (PLAY-02) -> tickets/02-secrets.md
+- [ ] T03 Terminal in the intro (page view) (PLAY-01, PLAY-02) -> tickets/03-terminal.md
+- [ ] T04 Trophy shelf (AWARD-04, MOTION-02, PLAY-02) -> tickets/04-trophy-shelf.md
+- [ ] T05 Easter eggs on the page (PLAY-04, MOTION-02, PLAY-02) -> tickets/05-easter-eggs.md
+- [ ] T06 Two views and the switch (SITE-01, PLAY-01) -> tickets/06-views.md
+- [ ] T07 Desktop: icons and windows (SITE-04, MOTION-01, MOTION-03) -> tickets/07-desktop-windows.md
+- [ ] T08 Desktop: taskbar, menu, tidy and shut down (SITE-04, MOTION-03, PLAY-04, PLAY-02) -> tickets/08-desktop-taskbar.md
+- [ ] T09 Desktop: Work folders, project windows, Terminal, CV.txt, Recycle Bin (WORK-03, WORK-04, SITE-04, PLAY-01, PLAY-02, PLAY-04) -> tickets/09-desktop-apps.md
+- [ ] T10 Quality gate for both views (NFR-01, NFR-09) -> tickets/10-quality.md
+
+## Out Of Scope
+
+- PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07 and going live: plan 03.
+- Boot screen, screensaver, scanlines, custom analytics events (PRD, Out Of Scope).
