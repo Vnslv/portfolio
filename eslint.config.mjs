@@ -22,6 +22,8 @@ export default defineConfig([
     'scripts/**',
     'templates/**',
     'e2e/flows/_example-flow.spec.ts',
+    // k6 scripts import k6's own modules and run in k6, not Node; k6 checks them (owner, plan 03 Round 5).
+    'e2e/load/**',
   ]),
   ...nextVitals,
   ...tseslint.configs.recommendedTypeChecked,

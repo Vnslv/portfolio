@@ -15,7 +15,7 @@
 
 - [ ] **Spending caps:** Vercel (Hobby), Vercel Web Analytics and Sentry (free plan) have no payment method and no paid add-on (NFR-03).
 - [ ] **API limits:** no API is called; Sentry's free event quota is the only limit, confirmed in its dashboard (NFR-03).
-- [ ] **Load test:** the `load` workflow at 50 virtual users against a preview finishes with no failed requests; p95 and error rate recorded in `evidence.md` (NFR-02).
+- [ ] **Load test:** the `load` workflow at 50 virtual users against a preview finishes with no failed requests; p95 and error rate recorded in `evidence.md` (NFR-02). First, prove the threshold can fail: one run without the bypass secret (the preview answers its login page with 401) must fail on the threshold (red), then the real run passes (green); T04 could not run k6.
 - [ ] **Error logging:** a test error sent from the browser console on a preview appears in Sentry, and the report holds no secrets (NFR-05).
 - [ ] **Visit counts:** a visit to the live site appears in the Vercel Web Analytics dashboard (NFR-06 acceptance 1).
 - [ ] **Analytics tag on Vercel:** on a preview the network log shows `/_vercel/insights/script.js` loaded once; with it blocked (browser request blocking) the page works normally: all five sections, the view switch and the terminal (NFR-06 acceptance 2; owner, Round 2).

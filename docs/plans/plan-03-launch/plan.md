@@ -43,6 +43,11 @@
 
 - The approved privacy note named only the opening's tab flag, but the site keeps two: `opening` and `confetti` (`src/components/Motion.tsx`). Owner amended paragraph 3 to "…plus whether the opening and confetti have played in this tab." (owner). Ticket 03 updated.
 
+### Round 5 (2026-12-05, during T04)
+
+- ESLint's type-aware rules could not parse `e2e/load/home.js` (not in the TypeScript project; a k6 script imports k6's own modules). Owner chose: add `e2e/load/**` to `eslint.config.mjs`'s ignores, beside the kit folders; Prettier still formats it and k6 checks it when it runs (owner). `eslint.config.mjs` is outside ticket 04's list.
+- Builder calls: `grafana/setup-k6-action` is pinned to v1.3.0 (`c47136d33d365efbeb9ae7266908b5dcf98cdece`, its latest release); the address and the secret reach k6 as environment variables, never pasted into the run line; the script accepts only an https origin.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
