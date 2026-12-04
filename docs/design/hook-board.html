@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vnslv Hook Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Hook board: three playable directions for a more interactive portfolio, same locked sky tokens (design-brief.md). Throwaway: not product code. */
+:root{--desk:#8fb8ee;--desk2:#c9dcf7;--face:#d6dfec;--field:#fafcff;--text:#141c2b;--muted:#3d4a61;--hi:#fff;--lo:#7f8ea8;--edge:#1c2a44;--title:#1c4587;--title2:#2b69b0;--tt:#fff;--link:#1c4587;--badge:#b7f0d0;--badge-t:#08351f;--t1:#bfe3c6;--t2:#f7e3a8;--t3:#f3c6cf;--t4:#c9c6f2;--term:#0e1424;--termText:#b7f0d0;--disp:"Pixelify Sans","IBM Plex Sans",sans-serif;--body:"IBM Plex Sans",Arial,sans-serif;color-scheme:light}
+:root[data-theme="dark"]{--desk:#0c1030;--desk2:#1b1440;--face:#222a47;--field:#161c33;--text:#eef2ff;--muted:#b9c3de;--hi:#4a5680;--lo:#6c7aa8;--edge:#060917;--title:#26337d;--title2:#3b4ba3;--link:#b9c9ff;--badge:#7fe0b0;--t1:#2c5a45;--t2:#6a5726;--t3:#6b3344;--t4:#433f86;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk2);color:var(--text);font:16px/1.5 var(--body)}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px dashed var(--text);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+
+/* bevel primitives */
+.raised{background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);box-shadow:inset -1px -1px 0 var(--lo)}
+.sunken{background:var(--field);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.bt{min-height:40px;padding:6px 12px;background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);box-shadow:inset -1px -1px 0 var(--lo);cursor:pointer;display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--text);transition:transform .1s steps(2)}
+.bt:hover{background:var(--title);color:var(--tt);transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--edge)}
+.bt[aria-pressed="true"],.bt:active{border-color:var(--edge) var(--hi) var(--hi) var(--edge);box-shadow:inset 1px 1px 0 var(--lo);transform:none;font-weight:700}
+.bt.big{min-height:48px;font-weight:700}
+
+/* bench */
+.bench{padding:16px max(16px,4vw);display:grid;gap:12px;background:var(--field);border-bottom:2px solid var(--edge)}
+.bench h1{font:700 26px/1.2 var(--disp)}
+.bench p{color:var(--muted);max-width:80ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .sp{flex:1}
+.tabs .bt{min-width:150px;justify-content:flex-start}
+.tabs .bt b{font-family:var(--disp);font-size:20px}
+.blurb{font-size:15px;color:var(--muted);max-width:90ch}
+.blurb b{color:var(--text)}
+
+/* stage */
+.wrap{padding:16px max(12px,4vw) 8px}
+.stage{position:relative;height:min(720px,84vh);min-height:520px;overflow:hidden;border:3px solid var(--edge);box-shadow:0 0 0 3px var(--face),0 0 0 5px var(--edge);background:linear-gradient(var(--desk),var(--desk2));isolation:isolate}
+@media (pointer:fine){.stage{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='22' shape-rendering='crispEdges'%3E%3Cpolygon points='2,2 2,17 6,13 9,20 12,19 9,12 15,12' fill='white' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") 2 2,auto}}
+.stage canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:900}
+.stage.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:950;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 120px rgba(0,0,0,.45)}
+
+/* sky: clouds by day, stars by night; clickable */
+.sky{position:absolute;inset:0;z-index:0;overflow:hidden}
+.cl{position:absolute;left:-80px;width:56px;height:14px;background:#fff;border:0;padding:0;cursor:pointer;animation:drift var(--d) linear infinite;animation-delay:var(--dl)}
+.cl::before,.cl::after{content:"";position:absolute;background:inherit}
+.cl::before{left:10px;top:-8px;width:24px;height:8px}.cl::after{left:20px;top:-14px;width:12px;height:6px}
+.cl.pop{animation:popc .25s steps(3) forwards}
+:root[data-theme="dark"] .cl{width:6px;height:6px;background:#cdb4ff;box-shadow:0 0 0 2px rgba(205,180,255,.25)}
+:root[data-theme="dark"] .cl:nth-child(odd){background:#fff}
+:root[data-theme="dark"] .cl::before,:root[data-theme="dark"] .cl::after{display:none}
+@keyframes drift{from{left:-80px}to{left:calc(100% + 80px)}}
+@keyframes popc{to{transform:scale(2.2);opacity:0}}
+
+/* desktop */
+.desk{position:absolute;inset:0 0 44px 0;z-index:1}
+.icons{position:absolute;left:10px;top:10px;display:grid;gap:6px;grid-auto-flow:row}
+.ic{width:88px;padding:6px 2px;background:none;border:1px solid transparent;display:grid;justify-items:center;gap:4px;cursor:pointer;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;font-size:13px;line-height:1.2;text-align:center}
+.ic svg{width:40px;height:40px;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+.ic:hover svg{transform:translateY(-2px)}
+.ic.sel{background:rgba(28,69,135,.55);border:1px dotted #fff}
+@media (max-width:640px){.icons{grid-auto-flow:column;grid-template-rows:repeat(2,auto);right:10px}.ic{width:auto}}
+.note{position:absolute;right:14px;top:14px;width:220px;background:#fff6a8;color:#3a2f00;padding:10px 12px;font-size:14px;line-height:1.35;border:2px solid #3a2f00;box-shadow:4px 4px 0 rgba(0,0,0,.3);transform:rotate(1.5deg);z-index:2}
+.note b{font-family:var(--disp)}
+.note .bt{margin-top:8px;min-height:34px;font-size:14px}
+@media (max-width:640px){.note{display:none}}
+
+.dwin{position:absolute;display:flex;flex-direction:column;max-height:calc(100% - 8px);min-width:240px;box-shadow:inset -1px -1px 0 var(--lo),6px 6px 0 rgba(0,0,0,.25)}
+.dwin.opening{animation:winpop .26s steps(4)}
+.dwin.closing{animation:winpop .16s steps(3) reverse forwards}
+.dwin.max{left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none}
+.dwin.wob{animation:wob .4s steps(6)}
+@keyframes winpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes wob{25%{transform:translateX(-6px) rotate(-1deg)}50%{transform:translateX(6px) rotate(1deg)}75%{transform:translateX(-3px)}}
+.tl{margin:3px 3px 0;padding:3px 4px 3px 8px;min-height:32px;background:linear-gradient(90deg,var(--title),var(--title2));color:var(--tt);font:700 16px/1.3 var(--disp);display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;cursor:grab}
+.dwin:not(.top) .tl{filter:saturate(.25) brightness(1.15)}
+.tl svg{width:18px;height:18px;flex:none}
+.tl .ti{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{width:26px;height:24px;padding:0;background:var(--face);color:var(--text);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);font:700 14px/1 var(--body);cursor:pointer;display:grid;place-items:center}
+.tb:active{border-color:var(--edge) var(--hi) var(--hi) var(--edge)}
+.wb{padding:12px;overflow:auto;display:grid;gap:12px;align-content:start;min-height:0}
+.status{margin:0 3px 3px;padding:2px 8px;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);font-size:13px;color:var(--muted)}
+
+/* taskbar */
+.bar{position:absolute;inset:auto 0 0 0;height:44px;z-index:800;display:flex;gap:6px;align-items:center;padding:4px;background:var(--face);border-top:2px solid var(--hi);box-shadow:0 -1px 0 var(--lo)}
+.bar .bt{min-height:34px;padding:2px 10px;font-size:14px}
+.bar .bt:hover{transform:none;box-shadow:inset -1px -1px 0 var(--lo)}
+.startb{font:700 15px var(--disp)!important}
+.startb svg{width:18px;height:18px}
+.tasks{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
+.tasks .bt{max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tray{display:flex;gap:4px;align-items:center;padding:2px 6px;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);min-height:34px;font-size:13px}
+.tray button{background:none;border:0;cursor:pointer;padding:2px 4px;display:flex;align-items:center;gap:4px;font-size:13px}
+.tray svg{width:16px;height:16px}
+.pagebtn{background:var(--badge)!important;color:var(--badge-t)!important;font-weight:700}
+.smenu{position:absolute;left:4px;bottom:46px;z-index:850;width:240px;display:flex}
+.smenu .side{width:30px;background:linear-gradient(0deg,var(--title),var(--title2));color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font:700 16px var(--disp);padding:8px 4px;text-align:left}
+.smenu ul{list-style:none;flex:1;padding:4px}
+.smenu li button{width:100%;display:flex;gap:10px;align-items:center;padding:6px 8px;background:none;border:0;cursor:pointer;text-align:left;min-height:40px}
+.smenu li button:hover,.smenu li button:focus-visible{background:var(--title);color:var(--tt)}
+.smenu svg{width:24px;height:24px}
+.smenu hr{border:0;border-top:1px solid var(--lo);border-bottom:1px solid var(--hi);margin:4px}
+
+/* shared content bits */
+.who{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
+.who img,.who .ph{width:96px;height:96px;object-fit:cover;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--field);image-rendering:auto}
+.nm{font:700 clamp(26px,4vw,40px)/1.05 var(--disp)}
+.lead{font-weight:700}
+.about{font-size:15px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;background:var(--badge);color:var(--badge-t);font-size:13px;font-weight:700;padding:1px 8px}
+
+.term{background:var(--term);color:var(--termText);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);font:700 14px/1.5 "Courier New",monospace;padding:8px 10px;display:grid;gap:4px}
+.term .out{white-space:pre-wrap;overflow:auto;max-height:220px;min-height:60px}
+.term .out .echo{color:#fff}
+.term .out .err{color:#ff9fb3}
+.term .out a{color:#ffd84a}
+.term label{display:flex;gap:6px;align-items:center}
+.term input{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;caret-color:var(--termText);outline:none;padding:4px 0}
+.term:focus-within{box-shadow:0 0 0 2px var(--termText)}
+.tline{font:700 14px/1.5 "Courier New",monospace;background:var(--term);color:var(--termText);padding:4px 8px;min-height:30px}
+.tline::after{content:"";display:inline-block;width:.6em;height:1em;vertical-align:-.15em;background:var(--termText);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:8px}
+.file{position:relative;background:none;border:1px solid transparent;padding:6px 2px;display:grid;justify-items:center;gap:4px;cursor:pointer;font-size:13px;line-height:1.2;text-align:center}
+.file svg{width:40px;height:40px}
+.file:hover,.file:focus-visible{background:var(--title);color:var(--tt)}
+.file .rib{position:absolute;right:10px;top:2px;width:18px;height:18px}
+.sh{animation:shuf .28s steps(4) backwards;animation-delay:calc(var(--i)*40ms)}
+@keyframes shuf{from{opacity:0;transform:translateY(12px)}}
+
+.shelfwrap{display:grid;gap:0}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;padding:8px 8px 0}
+.plank{height:14px;background:repeating-linear-gradient(90deg,#8a5a2b 0 22px,#7a4e24 22px 24px);border-top:3px solid #b47a3e;border-bottom:3px solid #4d2f13}
+.trophy{background:none;border:0;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.2}
+.trophy svg{width:64px;height:64px;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.3))}
+.trophy:hover svg,.trophy:focus-visible svg{animation:hop .35s steps(4)}
+.trophy b{font:700 16px var(--disp)}
+.trophy[aria-expanded="true"] b{background:var(--badge);color:var(--badge-t);padding:0 6px}
+.trophy small{color:var(--muted)}
+@keyframes hop{40%{transform:translateY(-12px)}}
+.awd{padding:10px;min-height:80px}
+.awd .card{display:grid;gap:8px;grid-template-columns:1fr}
+.awd img{width:100%;max-height:200px;object-fit:cover;border:2px solid var(--edge)}
+.awd dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}
+.awd dt{color:var(--muted)}.awd dd{margin:0;font-weight:700}
+@media (min-width:560px){.awd .card{grid-template-columns:200px 1fr}}
+
+.tg{display:grid;gap:6px}
+.tg h4{font:700 15px var(--disp)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;min-height:36px;border:2px solid var(--edge);cursor:pointer;font-size:14px;box-shadow:2px 2px 0 var(--edge)}
+.chip i{font:700 11px/1 "Courier New",monospace;font-style:normal;background:#000;color:#fff;width:24px;height:24px;display:grid;place-items:center}
+.chip:hover,.chip:focus-visible,.chip.hop{animation:hop .35s steps(4)}
+.g1 .chip{background:var(--t1)}.g2 .chip{background:var(--t2)}.g3 .chip{background:var(--t3)}.g4 .chip{background:var(--t4)}
+
+.proj{display:grid;gap:8px}
+.proj ul{padding-left:20px;display:grid;gap:4px}
+.proj .meta{font-size:14px;color:var(--muted)}
+.proj a{color:var(--link)}
+
+.toast{position:absolute;left:50%;top:12px;z-index:880;transform:translate(-50%,-140%);transition:transform .25s steps(4);display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;min-width:260px;max-width:calc(100% - 24px);background:var(--term);color:#fff;border:2px solid var(--termText);box-shadow:4px 4px 0 rgba(0,0,0,.4);font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{width:32px;height:32px;grid-row:span 2}
+.toast b{font:700 15px var(--disp);color:var(--termText)}
+.toast small{grid-row:span 2;font:700 14px "Courier New",monospace;color:#ffd84a}
+
+.off{position:absolute;inset:0;z-index:960;background:#000;color:#ffb347;display:grid;place-items:center;text-align:center;font:500 22px/1.5 var(--disp);padding:16px}
+.off .bt{margin-top:16px;color:var(--text)}
+
+/* playground page (B) */
+.scroller{position:absolute;inset:0;overflow:auto;z-index:1;scroll-behavior:smooth}
+.pg{max-width:820px;margin:0 auto;padding:16px 14px 80px;display:grid;gap:18px}
+.pw .tl{cursor:default}
+.pw.rv{animation:slide .4s steps(5) backwards}
+@keyframes slide{from{opacity:0;transform:translateX(-24px)}}
+.plist{list-style:none}
+.plist li{border-bottom:1px solid var(--lo)}.plist li:last-child{border:0}
+.plist button.rowb{width:100%;background:none;border:0;text-align:left;padding:10px 12px;min-height:50px;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}
+.plist button.rowb:hover{background:var(--title);color:var(--tt)}
+.plist button.rowb:hover h3::before{content:"> "}
+.plist h3{font:700 18px var(--body)}
+.plist .mt{font-size:14px;color:inherit;opacity:.8}
+.plist .det{padding:0 12px 12px}
+.photo{position:relative;cursor:pointer;background:none;border:0;padding:0}
+.photo .shades{position:absolute;left:14px;top:-30px;width:68px;opacity:0;transition:top .5s steps(6),opacity .1s}
+.photo.bit img{filter:contrast(1.5) saturate(1.8)}
+.photo.bit .shades{top:30px;opacity:1}
+.secrets{position:absolute;right:12px;bottom:12px;z-index:700;width:230px}
+.secrets>button{width:100%;justify-content:space-between}
+.secrets ul{list-style:none;padding:8px;display:grid;gap:4px;font-size:14px}
+.secrets li.got{color:var(--text);font-weight:700}
+.secrets li:not(.got){color:var(--muted)}
+.boot{position:absolute;inset:0;z-index:970;background:#05070f;color:#cfe3ff;padding:24px;font:700 15px/1.7 "Courier New",monospace;display:grid;align-content:start;gap:2px;cursor:pointer}
+.boot .pb{width:min(360px,100%);height:18px;border:2px solid #6c7aa8;padding:2px;margin-top:8px}
+.boot .pb b{display:block;height:100%;background:repeating-linear-gradient(90deg,#7fe0b0 0 10px,transparent 10px 13px);animation:fill 1.4s steps(14) both}
+.boot .skip{margin-top:14px;color:#ffd84a}
+@keyframes fill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+/* page view (C) */
+.pview .pg{padding-top:8px}
+.pview .backb{position:sticky;top:0;z-index:5}
+
+/* screensaver */
+.saver{position:absolute;inset:0;z-index:990;background:#000;cursor:none}
+.saver canvas{width:100%;height:100%;display:block}
+
+/* hooks list */
+.hooks{padding:8px max(12px,4vw) 40px;display:grid;gap:14px}
+.hooks h2{font:700 22px var(--disp)}
+.hgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.hk{padding:10px 12px;display:grid;gap:6px;align-content:start}
+.hk label{display:flex;gap:8px;align-items:flex-start;font-weight:700;cursor:pointer}
+.hk input{width:20px;height:20px;margin-top:2px;accent-color:var(--title)}
+.hk p{font-size:14px;color:var(--muted)}
+.hk .bt{justify-self:start;min-height:34px;font-size:14px}
+.hk .prd{font-size:12px;color:var(--muted);font-family:"Courier New",monospace}
+.picks{padding:12px;display:grid;gap:8px}
+.picks output{font:700 15px/1.5 "Courier New",monospace;background:var(--term);color:var(--termText);padding:8px 10px;white-space:pre-wrap}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bench">
+  <h1>Hook board: make it catchier, keep it 90s</h1>
+  <p>Three directions you can actually play with, all using your real content and your locked sky colours. Try each one like a recruiter would (land, look for 5 seconds), then like a curious visitor (poke everything). Below the demos, tick the hooks you want, whichever direction wins.</p>
+  <div class="row tabs" role="tablist" aria-label="Direction">
+    <button class="bt" role="tab" data-tab="a" aria-pressed="false"><b>A</b> Real desktop</button>
+    <button class="bt" role="tab" data-tab="b" aria-pressed="true"><b>B</b> Playground page</button>
+    <button class="bt" role="tab" data-tab="c" aria-pressed="false"><b>C</b> Desktop + page</button>
+    <span class="sp"></span>
+    <button class="bt" id="replay">Restart demo</button>
+    <button class="bt" id="snd" aria-pressed="false">Sound: off</button>
+    <button class="bt" id="thm">Dark theme</button>
+  </div>
+  <p class="blurb" id="blurb"></p>
+</header>
+
+<div class="wrap"><div class="stage" id="stage" aria-label="Demo screen"></div></div>
+
+<section class="hooks" aria-labelledby="hh">
+  <h2 id="hh">Hooks to mix in</h2>
+  <p class="blurb">Each works in any direction. "Try it" shows it on the demo above. The grey line says which PRD requirement it touches, which you would update first.</p>
+  <div class="hgrid" id="hgrid"></div>
+  <div class="picks raised">
+    <b>Your picks</b>
+    <div class="row" role="radiogroup" aria-label="Direction pick" id="dirpick">
+      <label><input type="radio" name="dir" value="A"> A Real desktop</label>
+      <label><input type="radio" name="dir" value="B"> B Playground page</label>
+      <label><input type="radio" name="dir" value="C"> C Desktop + page</label>
+    </div>
+    <output id="sum" aria-live="polite">Pick a direction and tick some hooks.</output>
+    <div class="row"><button class="bt" id="copy">Copy picks</button><span class="blurb">then paste them into the Claude terminal</span></div>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COARSE=matchMedia('(pointer: coarse)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMG='../../public/images/';
+
+/* ---------- content (copied from src/content, owner-supplied) ---------- */
+const P={name:'Vonn Salve',intro:'Full-stack developer and project manager',about:'BS Computer Science, University of Makati (UMak), College of Computing and Information Sciences. I build full-stack web apps and lead teams from idea to shipped product as project manager. Member of the UMak SIC Research and Development Committee.',github:'https://github.com/Vnslv',linkedin:'https://www.linkedin.com/in/vonn-salve-1b05b9403/',cv:'https://drive.google.com/uc?export=download&id=1Ocqt2HoIjLeVMKR24qlCmPaDSc8vUUyj',photo:IMG+'profile-small.webp',alt:'Vonn Salve wearing glasses and a tan polo shirt, looking down'};
+const AW=[
+ {hackathon:'Blockchain Campus Conference 2026',organizer:'Binance Academy',placement:'Champion',date:'November 2026',project:'HeronPay',role:'Project manager',team:3,img:IMG+'bcc-small.webp',alt:'Six people on stage under a screen that reads Your hackathon champion, HeronPay'},
+ {hackathon:'UMak CCIS Infotechnolympics Hackathon',organizer:'University of Makati',placement:'Champion',date:'October 2026',project:'HeronHub',role:'Project manager',team:3,img:IMG+'infotech-small.webp',alt:'Three teammates wearing champion medals, one holding an Infotechnolympics 2026 envelope'},
+ {hackathon:'eGovPH Hackathon 2026',organizer:'eGovPH',placement:'Top 30',date:'July 2026',project:'eHanda',role:'Project manager',team:5,img:IMG+'egovph-small.webp',alt:'Five teammates and three others on stage holding a check for the Top 30 eGovHackathon 2026 finalist teams'}];
+const PR=[
+ {id:'alunsina',name:'Alunsina',roles:['pm'],label:'Project management',team:4,problem:"Pet owners often can't quickly tell whether a food is toxic, whether symptoms need a vet, or where the nearest clinic is.",line:'Lead the capstone team building a smart pet companion mobile app:',points:['NLP toxic-food detection and a symptom checker','Vet finder using Haversine distance, plus appointment booking','An @alunsina assistant that uses tool calling and suggests care schedules the owner approves','Manage the thesis chapters, requirements and test cases'],links:[['Landing page','https://alunsina-landing.vercel.app/']]},
+ {id:'heronpay',name:'HeronPay',roles:['pm'],label:'Project management',team:3,award:0,problem:'UMak campus payments are cash-heavy and slow, even though every student already carries an NFC-enabled UMak ID.',line:'Led the team building an offline-first NFC campus wallet:',points:['Students pay by tapping their UMak ID (Web NFC)','Payments settle through a smart contract on BNB Smart Chain, with gasless relayer transactions','The wallet uses the tPHP ("Tagak PHP") stablecoin','Isolation Forest anomaly detection flags suspicious payments']},
+ {id:'ehanda',name:'eHanda',roles:['pm'],label:'Project management',team:5,award:2,problem:'After a fire or other local disaster, barangay officials have no fast way to know which households were affected and what help they need.',line:'',points:['Wrote the PRD and the formal System Analysis and Design document for HANDA','Defined the flow: officials launch a check-in campaign, residents report their status and needs','After a mentor review, added household matching, offline workflow, role-based access and duplicate-report handling'],stack:'React, Vite, Supabase',links:[['Live','https://e-handa.vercel.app/']]},
+ {id:'idiya',name:'Idiya',roles:['dev','pm'],label:'Full-stack development and project management',team:1,problem:'Students and small teams juggle tasks, deadlines and files across different apps.',line:'Designed and built a free, multi-team task platform on my own:',points:['Board and Gantt timeline views, with drag-to-reschedule','Enforced task dependencies that reschedule automatically','Sprints, plus Kanban, Scrum, Waterfall, V-Model, Spiral and DevOps templates','IdiyaBot, an optional AI assistant that previews every change before applying it'],stack:'Next.js 15, TypeScript, Tailwind, Prisma, Neon Postgres, Auth.js',links:[['Live','https://idiya.vercel.app/']]},
+ {id:'kalinga',name:'UMak Kalinga',roles:['dev','pm'],label:'Frontend development and project management',team:4,problem:"UMak's CCED ran in-kind donation drives with no central place to post campaigns, track donations or keep donors informed.",line:'Co-led a two-platform system: a web admin module and mobile modules.',points:['Built the React frontend: login, sign-up, password reset, campaign feed, posting, explore, notifications and profile','Owned the documentation: requirements, DFDs, test plan, RTM, project charter and user manual'],stack:'React, Vite, React Router'}];
+const TOOLS=[
+ ['Languages',[['JavaScript','JS'],['TypeScript','TS'],['Python','PY'],['HTML','HT'],['CSS','CS']]],
+ ['Frontend and mobile',[['React','RE'],['Vue.js','VU'],['Next.js','NX'],['React Native','RN'],['Expo','XP'],['Vite','VI'],['Tailwind CSS','TW'],['Bootstrap','BS']]],
+ ['Backend and data',[['Node.js','NJ'],['Express.js','EJ'],['MySQL','MY'],['Postgres','PG'],['SQLite','SL'],['Firebase','FB'],['Supabase','SB'],['Prisma','PR']]],
+ ['Project management',[['Figma','FG'],['GitHub Projects','GH'],['Jira','JR'],['Google Workspace','GW']]]];
+
+/* ---------- pixel icons (original 12x12 drawings) ---------- */
+const PAL={k:'#1c2a44',y:'#e8c35a',Y:'#f6d978',G:'#ffd84a',g:'#d99a1e',w:'#ffffff',l:'#9aa8c0',b:'#0e1424',t:'#7fe0b0',s:'#8d99ae',S:'#c9d1de',B:'#4f8ff0',r:'#e2574c',R:'#e2574c',c:'#6fa8ff'};
+const ICONS={
+ folder:['............','.kkkkk......','kyyyyyk.....','kyyyyyykkkk.','kkkkkkkkkkkk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kkkkkkkkkkkk','............'],
+ trophy:['............','.kkkkkkkkkk.','kkGGGGGGGgkk','k.kGGGGGgk.k','k.kGGGGGgk.k','.kkGGGGGgkk.','...kGGGgk...','....kGgk....','.....kk.....','....kggk....','...kggggk...','...kkkkkk...'],
+ medal:['..kk....kk..','..kRk..kck..','...kRkkck...','....kRck....','....kkkk....','...kGGGGk...','..kGGggGGk..','..kGgGGgGk..','..kGgGGgGk..','..kGGggGGk..','...kGGGGk...','....kkkk....'],
+ term:['kkkkkkkkkkkk','kllllllllllk','kkkkkkkkkkkk','kbbbbbbbbbbk','kbtbbbbbbbbk','kbbtbbbbbbbk','kbtbbbbbbbbk','kbbbbtttbbbk','kbbbbbbbbbbk','kkkkkkkkkkkk','............','............'],
+ doc:['..kkkkkkk...','..kwwwwwkk..','..kwlllwwkk.','..kwwwwwwwk.','..kwllllwwk.','..kwwwwwwwk.','..kwllllwwk.','..kwwwwwwwk.','..kwlllwwwk.','..kwwwwwwwk.','..kkkkkkkkk.','............'],
+ bin:['....kkkk....','kkkkkkkkkkkk','kSSSSSSSSSSk','kkkkkkkkkkkk','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','..kkkkkkkk..','............'],
+ exe:['kkkkkkkkkkkk','kBBBBBBBBBBk','kBBwBBBBwBBk','kBBwBBBBwBBk','kBBBBBBBBBBk','kBwBBBBBBwBk','kBBwwwwwwBBk','kBBBBBBBBBBk','kkkkkkkkkkkk','....kkkk....','..kkkkkkkk..','............'],
+ tools:['....kkkk....','...k....k...','kkkkkkkkkkkk','krrrrrrrrrrk','krrrrrrrrrrk','kkkkkSSkkkkk','krrrrSSrrrrk','krrrrrrrrrrk','krrrrrrrrrrk','kkkkkkkkkkkk','............','............'],
+ star:['.....kk.....','....kGGk....','....kGGk....','kkkkkGGkkkkk','kGGGGGGGGGGk','.kGGGGGGGGk.','..kGGGGGGk..','..kGGGGGGk..','.kGGGkkGGGk.','.kGGk..kGGk.','kkk......kkk','............'],
+ speaker:['............','.....kk.....','....kSk..k..','kkkkSSk...k.','kSSSSSk.k..k','kSSSSSk.k..k','kSSSSSk.k..k','kkkkSSk...k.','....kSk..k..','.....kk.....','............','............']};
+function icon(n){const g=ICONS[n];let r='';g.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`}
+
+/* ---------- sound (off by default) ---------- */
+let soundOn=false,ac;
+function beep(f=660,d=.07,type='square',when=0,vol=.035){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;o.connect(g).connect(ac.destination);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.14,'square',i*.09));
+const click=()=>beep(1200,.025,'square',0,.02);
+const fanfare=()=>[784,784,784,1047,988,1047].forEach((f,i)=>beep(f,.12,'square',i*.1));
+
+/* ---------- confetti (pixel squares on a canvas over the stage) ---------- */
+function confetti(stage,x,y,n=70){if(RM)return;let cv=$('canvas.fx',stage);if(!cv){cv=document.createElement('canvas');cv.className='fx';stage.append(cv);cv._ps=[]}
+ const w=stage.clientWidth,h=stage.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const cols=['#ffd84a','#ff6b8b','#7fe0b0','#6fa8ff','#c89bff','#ffffff'];
+ for(let i=0;i<n;i++)cv._ps.push({x,y,vx:(Math.random()-.5)*10,vy:-Math.random()*10-3,s:Math.random()<.5?4:6,c:cols[Math.random()*cols.length|0],life:80+Math.random()*30});
+ if(cv._run)return;cv._run=true;const ctx=cv.getContext('2d');
+ (function f(){ctx.clearRect(0,0,cv.width,cv.height);cv._ps=cv._ps.filter(p=>--p.life>0&&p.y<cv.height+20);cv._ps.forEach(p=>{p.vy+=.33;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.s,p.s)});
+  if(cv._ps.length)requestAnimationFrame(f);else{cv._run=false;ctx.clearRect(0,0,cv.width,cv.height)}})()}
+function relPos(stage,el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return [r.left-s.left+r.width/2,r.top-s.top+r.height/2]}
+
+/* ---------- achievements ---------- */
+function makeAch(stage,defs,onChange){
+ const got=new Set(),t=document.createElement('div');t.className='toast';t.setAttribute('role','status');stage.append(t);let tm;
+ const api={got,defs,unlock(id){if(got.has(id))return;got.add(id);const d=defs.find(d=>d.id===id);if(!d)return;
+  const all=got.size===defs.length;
+  t.innerHTML=`${icon('trophy')}<b>${all?'All secrets found!':'Achievement unlocked'}</b><small>${got.size}/${defs.length}</small><span>${all?'You clearly read everything. Hire Vonn?':esc(d.name)}</span>`;
+  t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),2800);fanfare();
+  if(all)confetti(stage,stage.clientWidth/2,60,160);onChange&&onChange()}};
+ return api}
+
+/* ---------- sky ---------- */
+function sky(stage,onPop){const s=document.createElement('div');s.className='sky';
+ for(let i=0;i<9;i++){const c=document.createElement('button');c.className='cl';c.setAttribute('aria-label','Pop this '+(document.documentElement.dataset.theme==='dark'?'star':'cloud'));c.tabIndex=-1;
+  c.style.top=(4+Math.random()*70)+'%';c.style.setProperty('--d',(38+Math.random()*50)+'s');c.style.setProperty('--dl',(-Math.random()*80)+'s');
+  c.onclick=()=>{c.classList.add('pop');beep(1500,.05);beep(900,.08,'square',.05);onPop&&onPop();setTimeout(()=>{c.classList.remove('pop');c.style.top=(4+Math.random()*70)+'%'},700)};s.append(c)}
+ stage.append(s)}
+
+/* ---------- typed terminal line ---------- */
+function type(el,txt){clearInterval(el._t);const pre=el.dataset.pre||'';if(RM){el.textContent=pre+txt;return}let i=0;el.textContent=pre;el._t=setInterval(()=>{el.textContent=pre+txt.slice(0,++i);if(i%2)beep(2000,.01,'square',0,.012);if(i>=txt.length)clearInterval(el._t)},30)}
+
+/* ---------- shared content builders ---------- */
+const introHTML=(extra='')=>`<div class="who"><button class="photo" aria-label="Photo of Vonn. Psst, click me 3 times"><img src="${P.photo}" alt="${esc(P.alt)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'photo'}))"><svg class="shades" viewBox="0 0 17 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h17v1h-1v1h-1v1h-1v1h-3v-1h-1v-1h-1v-1h-1v1h-1v1h-1v1H3V3H2V2H1V1H0z" fill="#000"/><path d="M2 1h1v1H2zM11 1h1v1h-1z" fill="#fff"/></svg></button><div><h2 class="nm">${P.name}</h2><p class="lead">${P.intro}</p></div></div><p class="about">${P.about}</p><div class="acts">${extra}<a class="bt" href="${P.cv}" target="_blank" rel="noopener">Download CV</a><a class="bt" href="${P.github}" target="_blank" rel="noopener">GitHub</a><a class="bt" href="${P.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div>`;
+const trophiesHTML=()=>`<div class="shelfwrap"><div class="shelf">${AW.map((a,i)=>`<button class="trophy" data-i="${i}" aria-expanded="false">${icon(a.placement==='Champion'?'trophy':'medal')}<b>${a.placement}</b><small>${esc(a.hackathon)}</small></button>`).join('')}</div><div class="plank"></div></div><div class="awd sunken" aria-live="polite"><p class="about">Click a trophy for the story behind it.</p></div>`;
+function wireTrophies(root,stage,ach){const seen=new Set(),box=$('.awd',root);
+ $$('.trophy',root).forEach(b=>b.onclick=()=>{const a=AW[b.dataset.i];$$('.trophy',root).forEach(x=>x.setAttribute('aria-expanded',x===b));
+  box.innerHTML=`<div class="card"><img src="${a.img}" alt="${esc(a.alt)}" onerror="this.remove()"><div class="proj"><h3 style="font:700 19px var(--body)">${esc(a.hackathon)}</h3><dl><dt>Placement</dt><dd>${a.placement}</dd><dt>Organizer</dt><dd>${esc(a.organizer)}</dd><dt>Date</dt><dd>${a.date}</dd><dt>Project</dt><dd>${a.project}</dd><dt>My role</dt><dd>${a.role}, team of ${a.team}</dd></dl></div></div>`;
+  const [x,y]=relPos(stage,b);confetti(stage,x,y,a.placement==='Champion'?90:50);fanfare();seen.add(a.hackathon);if(seen.size===AW.length)ach.unlock('trophies')})}
+const toolsHTML=()=>TOOLS.map((g,i)=>`<div class="tg g${i+1}"><h4>${g[0]}</h4><div class="chips">${g[1].map(t=>`<button class="chip"><i aria-hidden="true">${t[1]}</i>${t[0]}</button>`).join('')}</div></div>`).join('');
+function wireTools(root){$$('.tg',root).forEach((g,gi)=>$$('.chip',g).forEach((c,ci)=>c.onclick=()=>{c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');beep([262,330,392,523][gi]*(1+ci*.06),.08)}))}
+const roleBtns=()=>`<div class="row" role="group" aria-label="Filter by role"><button class="bt" data-role="all" aria-pressed="true">All</button><button class="bt" data-role="dev" aria-pressed="false">Software development</button><button class="bt" data-role="pm" aria-pressed="false">Project management</button></div><div class="tline" data-pre="C:\\WORK&gt; ">C:\\WORK&gt; dir /all</div><p class="sr" aria-live="polite"></p>`;
+function wireFilter(root){const btns=$$('[data-role]',root),line=$('.tline',root),live=$('[aria-live]',root);line.textContent='C:\\WORK> dir /all';line.dataset.pre='C:\\WORK> ';
+ btns.forEach(b=>b.onclick=()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));const r=b.dataset.role;type(line,r==='all'?'dir /all':'dir /role:'+r);click();let n=0;
+  $$('[data-roles]',root).forEach((it,i)=>{const show=r==='all'||it.dataset.roles.split(' ').includes(r);it.hidden=!show;if(show){n++;it.style.setProperty('--i',n);it.classList.remove('sh');void it.offsetWidth;it.classList.add('sh')}});live.textContent=n+' projects shown'})}
+const projHTML=p=>`<div class="proj"><p class="meta">${p.label} · ${p.team===1?'Solo project':'Team of '+p.team}${p.award!=null?` · <span class="tag">${AW[p.award].placement}, ${esc(AW[p.award].hackathon)}</span>`:''}</p><p><b>Problem.</b> ${esc(p.problem)}</p>${p.line?`<p><b>What I did.</b> ${esc(p.line)}</p>`:'<p><b>What I did.</b></p>'}<ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.stack?`<p class="meta"><b>Stack:</b> ${esc(p.stack)}</p>`:''}${(p.links||[]).map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join(' ')}</div>`;
+function wirePhoto(root,ach){const b=$('.photo',root);if(!b)return;let n=0;b.onclick=()=>{n++;click();if(n>=3){b.classList.toggle('bit');n=0;ach.unlock('photo');beep(220,.2,'sawtooth')}}}
+
+/* ---------- terminal ---------- */
+function makeTerm(host,ctx){
+ host.innerHTML=`<div class="term"><div class="out"></div><label><span aria-hidden="true">C:\\VONN&gt;</span><input spellcheck="false" autocomplete="off" aria-label="Terminal. Type a command, try help"></label></div>`;
+ const out=$('.out',host),inp=$('input',host),hist=[];let hi=0;
+ const print=(h,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML=h;out.append(d);out.scrollTop=out.scrollHeight};
+ print('VonnOS terminal. Type <b>help</b> and press Enter.');
+ const cmds={
+  help:()=>'whoami  projects  awards  tools  open &lt;name&gt;\ncv  hire  theme  sound  date  clear',
+  whoami:()=>`${P.name}\n${P.intro}\nUniversity of Makati, BS Computer Science`,
+  projects:()=>PR.map(p=>p.name.padEnd(14,' ')+p.label).join('\n')+'\n\ntry: open idiya',
+  awards:()=>AW.map(a=>(a.placement+'   ').slice(0,9)+' '+a.hackathon).join('\n'),
+  tools:()=>TOOLS.map(g=>g[0]+': '+g[1].map(t=>t[0]).join(', ')).join('\n'),
+  cv:()=>`<a href="${P.cv}" target="_blank" rel="noopener">Download CV (Google Drive) ↗</a>`,
+  hire:()=>'Great taste. Make it official: sudo hire vonn',
+  date:()=>new Date().toDateString(),
+  theme:()=>{toggleTheme();return 'Theme switched.'},
+  sound:()=>{setSound(!soundOn);return 'Sound '+(soundOn?'on':'off')+'.'},
+  clear:()=>{out.innerHTML='';return null}};
+ function run(raw){const c=raw.toLowerCase().trim();ctx.ach&&ctx.ach.unlock('term');click();
+  if(c==='sudo hire vonn'){print(`[sudo] password for recruiter: ********\nAccess granted. Opening CV...\n<a href="${P.cv}" target="_blank" rel="noopener">Download CV ↗</a>`);ctx.ach&&ctx.ach.unlock('sudo');const [x,y]=relPos(ctx.stage,host);confetti(ctx.stage,x,y,120);return}
+  if(c.startsWith('open ')){const ok=ctx.open&&ctx.open(c.slice(5).trim());print(ok?'Opening '+esc(c.slice(5))+'...':'Nothing called "'+esc(c.slice(5))+'". Try: work, awards, tools, idiya, heronpay','err'+(ok?'x':''));return}
+  if(c==='exit'){ctx.exit?ctx.exit():print('Nice try. There is no escape from this portfolio.');return}
+  const f=cmds[c];if(f){const r=f();if(r!=null)print(r)}else print(`'${esc(raw)}' is not recognized as a command. Try help.`,'err')}
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const raw=inp.value.trim();inp.value='';if(!raw)return;hist.push(raw);hi=hist.length;print('C:\\VONN&gt; '+esc(raw),'echo');run(raw)}
+  else if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);inp.value=hist[hi];e.preventDefault()}
+  else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||''}else if(e.key.length===1)beep(1800+Math.random()*400,.012,'square',0,.01)});
+ return {focus:()=>inp.focus()}}
+
+/* =========================================================
+   A / C: a desktop you use
+   ========================================================= */
+function mountDesktop(stage,opts={}){
+ stage.innerHTML='';stage.className='stage'+(crtOn?' crt':'');
+ const trayCount=()=>{const b=$('.achb',stage);if(b)b.lastChild.textContent=ach.got.size+'/'+ach.defs.length};
+ const ach=makeAch(stage,[{id:'term',name:'Hacker voice: "I\'m in"'},{id:'drag',name:'Moved a window'},{id:'shake',name:'Shook a window to tidy up'},{id:'bin',name:'Dug through the Recycle Bin'},{id:'trophies',name:'Lifted every trophy'},{id:'sudo',name:'sudo hire vonn'}],trayCount);
+ sky(stage);
+ const desk=document.createElement('div');desk.className='desk';stage.append(desk);
+ const apps={
+  intro:{t:'Intro.exe',i:'exe',w:470,body:()=>introHTML(`<button class="bt big" data-open="work">${icon('folder').replace('<svg','<svg width="20" height="20"')} See my work</button>`)+(opts.pageToggle?`<p class="about">In a hurry? <button class="bt" data-page>View as plain page</button></p>`:'')},
+  work:{t:'C:\\Work',i:'folder',w:520,body:()=>roleBtns()+`<div class="files sunken">${PR.map(p=>`<button class="file" data-proj="${p.id}" data-roles="${p.roles.join(' ')}">${icon('folder')}${p.award!=null?`<span class="rib">${icon('star')}</span>`:''}<span>${p.name}</span></button>`).join('')}</div>`,status:'5 object(s) · double-click a folder'},
+  awards:{t:'Trophy cabinet',i:'trophy',w:520,body:trophiesHTML},
+  tools:{t:'Toolbox',i:'tools',w:520,body:toolsHTML},
+  term:{t:'Terminal',i:'term',w:460,body:()=>'<div class="th"></div>'},
+  cv:{t:'CV.txt - Notepad',i:'doc',w:380,body:()=>`<pre class="sunken" style="margin:0;padding:10px;font:14px/1.5 'Courier New',monospace;white-space:pre-wrap">VONN SALVE\nFull-stack developer &amp; project manager\nBS Computer Science, UMak\n\n2x hackathon champion (Nov, Oct 2026)\nTop 30, eGovPH Hackathon 2026\n\nFull CV with contact details below.</pre><a class="bt big" href="${P.cv}" target="_blank" rel="noopener">Download full CV</a>`},
+  bin:{t:'Recycle Bin',i:'bin',w:360,body:()=>`<div class="files sunken">${['old_bugs.js','sleep_schedule.txt','logo_v7_final_FINAL.png','tabs_vs_spaces.md'].map(f=>`<button class="file" data-bin>${icon('doc')}<span>${f}</span></button>`).join('')}</div><p class="about bmsg" aria-live="polite">Some things are better left deleted.</p>`},
+  ach:{t:'Secrets',i:'star',w:320,body:()=>`<ul style="list-style:none;display:grid;gap:6px">${ach.defs.map(d=>`<li>${ach.got.has(d.id)?'✔ '+esc(d.name):'? ? ? ? ?'}</li>`).join('')}</ul><p class="about">Hint: windows can be dragged. And shaken.</p>`}};
+ PR.forEach(p=>apps['p-'+p.id]={t:p.name,i:'folder',w:480,body:()=>projHTML(p)});
+ const order=['intro','work','awards','tools','term','cv','bin'];const names={intro:'Intro.exe',work:'Work',awards:'Awards',tools:'Toolbox',term:'Terminal',cv:'CV.txt',bin:'Recycle Bin'};
+ const icons=document.createElement('div');icons.className='icons';
+ order.forEach(id=>{const b=document.createElement('button');b.className='ic';b.innerHTML=icon(apps[id].i)+`<span>${names[id]}</span>`;b.setAttribute('aria-label','Open '+names[id]);
+  b.onclick=e=>{$$('.ic',icons).forEach(x=>x.classList.toggle('sel',x===b));click();if(e.detail===0||COARSE)open(id)};b.ondblclick=()=>open(id);icons.append(b)});
+ desk.append(icons);
+ const note=document.createElement('div');note.className='note';note.innerHTML=`<b>Hi, I'm Vonn!</b><br>Double-click the icons. Drag windows around. 7 secrets are hidden on this desktop.${opts.pageToggle?'<br><button class="bt" data-page>In a hurry? View as page</button>':''}`;desk.append(note);
+ /* taskbar */
+ const bar=document.createElement('div');bar.className='bar';
+ bar.innerHTML=`<button class="bt startb" aria-expanded="false" aria-haspopup="true">${icon('exe')} VonnOS</button>${opts.pageToggle?'<button class="bt pagebtn" data-page>View as page</button>':''}<div class="tasks"></div><div class="tray"><button class="achb" aria-label="Secrets found">${icon('trophy')}<span>0/6</span></button><button class="sndb" aria-label="Toggle sound">${icon('speaker')}</button><span class="clk"></span></div>`;
+ stage.append(bar);
+ const clk=$('.clk',bar),tick=()=>clk.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});tick();const ci=setInterval(tick,20000);stage._cleanup=()=>clearInterval(ci);
+ $('.achb',bar).onclick=()=>{close('ach');open('ach')};$('.sndb',bar).onclick=()=>setSound(!soundOn);
+ const sb=$('.startb',bar);let menu;
+ sb.onclick=()=>{if(menu){menu.remove();menu=null;sb.setAttribute('aria-expanded','false');return}click();
+  menu=document.createElement('div');menu.className='smenu raised';menu.innerHTML=`<div class="side">VonnOS 26</div><ul>${order.map(id=>`<li><button data-o="${id}">${icon(apps[id].i)}${names[id]}</button></li>`).join('')}<li><hr></li><li><button data-off>${icon('exe')}Shut down...</button></li></ul>`;
+  stage.append(menu);sb.setAttribute('aria-expanded','true');$('button',menu).focus();
+  menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)open(b.dataset.o);if('off' in b.dataset)shutdown();menu.remove();menu=null;sb.setAttribute('aria-expanded','false')}};
+ stage.onpointerdown=(e=>{if(menu&&!e.target.closest('.smenu,.startb')){menu.remove();menu=null;sb.setAttribute('aria-expanded','false')}});
+ function shutdown(){const o=document.createElement('div');o.className='off';o.innerHTML=`<div>Shutting down VonnOS...<br>Thanks for stopping by.<br><button class="bt">Restart</button></div>`;stage.append(o);beep(784,.15);beep(523,.15,'square',.15);beep(392,.3,'square',.3);ach.unlock('shutdown');$('button',o).onclick=()=>{o.remove();chime()}}
+ stage.onclick=e=>{const p=e.target.closest('[data-page]');if(p&&opts.pageToggle){e.preventDefault();showPageView(stage,()=>mountDesktop(stage,opts))}};
+ /* window manager */
+ const wins={};let z=10,n=0;
+ const tasks=$('.tasks',bar);
+ function focusWin(id){Object.entries(wins).forEach(([k,w])=>{w.el.classList.toggle('top',k===id);w.task.setAttribute('aria-pressed',k===id)});if(wins[id])wins[id].el.style.zIndex=++z}
+ function open(id){
+  if(!apps[id]){const m=PR.find(p=>p.id===id||p.name.toLowerCase()===id||p.name.toLowerCase().startsWith(id));if(m)id='p-'+m.id;else{const al={about:'intro',me:'intro',projects:'work',terminal:'term',trophies:'awards',bin:'bin',toolbox:'tools'};id=al[id];if(!id)return false}}
+  if(wins[id]){wins[id].el.hidden=false;focusWin(id);return true}
+  const a=apps[id],el=document.createElement('section');el.className='dwin raised'+(RM?'':' opening');el.setAttribute('role','dialog');el.setAttribute('aria-label',a.t);el.tabIndex=-1;
+  el.innerHTML=`<div class="tl">${icon(a.i)}<span class="ti">${esc(a.t)}</span><button class="tb" data-a="min" aria-label="Minimize">_</button><button class="tb" data-a="max" aria-label="Maximize">□</button><button class="tb" data-a="close" aria-label="Close">×</button></div><div class="wb">${a.body()}</div>${a.status?`<div class="status">${a.status}</div>`:''}`;
+  const W=stage.clientWidth,H=stage.clientHeight-44;
+  if(W<640){el.style.left='6px';el.style.width=(W-12)+'px';el.style.top=(8+(n%4)*20)+'px'}
+  else{const w=Math.min(a.w,W-130);el.style.width=w+'px';el.style.left=Math.min(110+(n%6)*34,W-w-10)+'px';el.style.top=Math.min(10+(n%6)*28,H-200)+'px'}
+  n++;desk.append(el);el.addEventListener('animationend',()=>el.classList.remove('opening','wob'));
+  const task=document.createElement('button');task.className='bt';task.textContent=a.t;task.onclick=()=>{if(el.hidden||!el.classList.contains('top')){el.hidden=false;focusWin(id)}else{el.hidden=true;el.classList.remove('top')}};tasks.append(task);
+  wins[id]={el,task};focusWin(id);beep(660,.05);beep(990,.06,'square',.05);
+  el.addEventListener('pointerdown',()=>focusWin(id));
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){close(id)}});
+  $$('.tb',el).forEach(b=>b.onclick=()=>{click();const ac=b.dataset.a;if(ac==='close')close(id);else if(ac==='min'){el.hidden=true;el.classList.remove('top')}else el.classList.toggle('max')});
+  drag(el,$('.tl',el),id);
+  wireBody(el,id);
+  if(id!=='intro')el.focus({preventScroll:true});
+  return true}
+ function close(id){const w=wins[id];if(!w)return;delete wins[id];w.task.remove();if(RM){w.el.remove();return}w.el.classList.add('closing');setTimeout(()=>w.el.remove(),170)}
+ function drag(el,tl,id){tl.addEventListener('dblclick',e=>{if(!e.target.closest('button'))el.classList.toggle('max')});
+  tl.addEventListener('pointerdown',e=>{if(e.target.closest('button')||el.classList.contains('max'))return;const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;tl.setPointerCapture(e.pointerId);tl.style.cursor='grabbing';
+   let last=e.clientX,dir=0,flips=[],moved=false;
+   const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+    el.style.left=Math.max(-el.offsetWidth+90,Math.min(stage.clientWidth-90,ox+dx))+'px';el.style.top=Math.max(0,Math.min(stage.clientHeight-44-34,oy+dy))+'px';
+    const d=Math.sign(ev.clientX-last);if(d&&d!==dir&&Math.abs(ev.clientX-last)>3){dir=d;const now=performance.now();flips.push(now);flips=flips.filter(t=>now-t<800);if(flips.length>=5){flips=[];shake(id)}}last=ev.clientX};
+   const up=()=>{tl.removeEventListener('pointermove',mv);tl.removeEventListener('pointerup',up);tl.removeEventListener('pointercancel',up);tl.style.cursor='';if(moved)ach.unlock('drag')};
+   tl.addEventListener('pointermove',mv);tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up)})}
+ function shake(id){ach.unlock('shake');beep(300,.08,'sawtooth');Object.entries(wins).forEach(([k,w])=>{if(k!==id){w.el.hidden=true;w.el.classList.remove('top')}});const w=wins[id];if(w&&!RM){w.el.classList.remove('wob');void w.el.offsetWidth;w.el.classList.add('wob')}}
+ function wireBody(el,id){
+  if(id==='work'){wireFilter(el);$$('.file',el).forEach(f=>{f.onclick=e=>{click();if(e.detail===0||COARSE)open('p-'+f.dataset.proj)};f.ondblclick=()=>open('p-'+f.dataset.proj)})}
+  if(id==='awards')wireTrophies(el,stage,ach);
+  if(id==='tools')wireTools(el);
+  if(id==='intro')wirePhoto(el,ach);
+  if(id==='term'){const t=makeTerm($('.th',el),{stage,ach,open,exit:()=>close('term')});setTimeout(t.focus,50)}
+  if(id==='bin'){ach.unlock('bin');$$('[data-bin]',el).forEach(b=>b.onclick=()=>{beep(150,.15,'sawtooth');$('.bmsg',el).textContent='Can\'t restore "'+b.textContent+'": Vonn already fixed it in production.'})}
+  $$('[data-open]',el).forEach(b=>b.onclick=()=>open(b.dataset.open))}
+ ach.defs.push({id:'shutdown',name:'Turned it off and on again'});trayCount();
+ // opening: windows pop in sequence, intro is readable at once
+ open('intro');
+ if(stage.clientWidth>=900){setTimeout(()=>open('awards'),RM?0:350)}
+ chime();
+ stage._open=open;
+}
+
+/* page view for C: same content, no toys */
+function showPageView(stage,back){
+ stage.innerHTML='';stage.className='stage pview'+(crtOn?' crt':'');sky(stage);
+ const sc=document.createElement('div');sc.className='scroller';
+ const win=(t,b,i)=>`<section class="win raised pw"><div class="tl">${icon(i)}<span class="ti">${t}</span></div><div class="wb">${b}</div></section>`;
+ sc.innerHTML=`<div class="pg"><button class="bt big backb">◂ Back to desktop</button>${win('Intro',introHTML(),'exe')}${win('Awards',`<ul style="list-style:none;display:grid;gap:8px">${AW.map(a=>`<li class="sunken" style="padding:8px 10px"><b>${a.placement}, ${esc(a.hackathon)}</b><br><span class="about">${esc(a.organizer)} · ${a.date} · ${a.project} · ${a.role}, team of ${a.team}</span></li>`).join('')}</ul>`,'trophy')}${win('Work',PR.map(p=>`<div class="sunken" style="padding:10px"><h3 style="font:700 18px var(--body)">${p.name}</h3>${projHTML(p)}</div>`).join(''),'folder')}${win('Tools',toolsHTML(),'tools')}</div>`;
+ stage.append(sc);$('.backb',sc).onclick=back;wireTools(sc)}
+
+/* =========================================================
+   B: playground page
+   ========================================================= */
+function mountPage(stage,{boot=true}={}){
+ stage.innerHTML='';stage.className='stage'+(crtOn?' crt':'');
+ const defs=[{id:'term',name:'Ran a terminal command'},{id:'sudo',name:'sudo hire vonn'},{id:'sky',name:'Popped 3 clouds (or stars)'},{id:'photo',name:'8-bit mode: click the photo 3 times'},{id:'konami',name:'Typed "vonn" anywhere'},{id:'trophies',name:'Lifted every trophy'}];
+ let pops=0;
+ const ach=makeAch(stage,defs,()=>renderSecrets());
+ sky(stage,()=>{if(++pops>=3)ach.unlock('sky')});
+ const sc=document.createElement('div');sc.className='scroller';
+ const win=(id,t,b,i)=>`<section class="win raised pw" id="b-${id}"><div class="tl">${icon(i)}<span class="ti">${t}</span></div><div class="wb">${b}</div></section>`;
+ sc.innerHTML=`<div class="pg">
+  ${win('intro','Intro.exe',introHTML()+'<div class="th"></div>','exe')}
+  ${win('awards','Trophy cabinet: 3 awards',trophiesHTML(),'trophy')}
+  ${win('work','C:\\Work',roleBtns()+`<ul class="plist sunken">${PR.map(p=>`<li data-roles="${p.roles.join(' ')}"><button class="rowb" aria-expanded="false"><h3>${p.name}</h3><span class="mt">${p.label}</span>${p.award!=null?`<span class="tag">${AW[p.award].placement}</span>`:''}</button><div class="det" hidden>${projHTML(p)}</div></li>`).join('')}</ul>`,'folder')}
+  ${win('tools','Toolbox',toolsHTML(),'tools')}
+  ${win('links','Links',`<div class="acts"><a class="bt big" href="${P.cv}" target="_blank" rel="noopener">Download CV</a><a class="bt big" href="${P.github}" target="_blank" rel="noopener">GitHub</a><a class="bt big" href="${P.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div>`,'doc')}
+ </div>`;
+ stage.append(sc);
+ const term=makeTerm($('.th',sc),{stage,ach,open:n=>{const m={work:'work',projects:'work',awards:'awards',trophies:'awards',tools:'tools',links:'links',intro:'intro'}[n];const p=PR.find(p=>p.id===n||p.name.toLowerCase().startsWith(n));
+   if(p){$('#b-work',sc).scrollIntoView();const li=$$('.plist li',sc)[PR.indexOf(p)];li.hidden=false;const b=$('.rowb',li);if(b.getAttribute('aria-expanded')==='false')b.click();return true}
+   if(m){$('#b-'+m,sc).scrollIntoView();return true}return false}});
+ wireTrophies(sc,stage,ach);wireTools(sc);wireFilter($('#b-work',sc));wirePhoto(sc,ach);
+ $$('.rowb',sc).forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);b.nextElementSibling.hidden=o;click()});
+ // reveal on scroll (content is visible without JS; animation only adds)
+ if(!RM){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rv');io.unobserve(e.target)}}),{root:sc,threshold:.1});$$('.pw',sc).forEach((w,i)=>{if(i>0)io.observe(w)})}
+ // secrets tracker
+ const box=document.createElement('div');box.className='secrets raised';box.innerHTML=`<button class="bt" aria-expanded="false"><span>${icon('trophy').replace('<svg','<svg width="18" height="18"')} Secrets</span><b class="cnt">0/6</b></button><ul hidden></ul>`;stage.append(box);
+ const tg=$('button',box),ul=$('ul',box);tg.onclick=()=>{const o=ul.hidden;ul.hidden=!o;tg.setAttribute('aria-expanded',o);click()};
+ function renderSecrets(){$('.cnt',box).textContent=ach.got.size+'/'+defs.length;ul.innerHTML=defs.map(d=>`<li class="${ach.got.has(d.id)?'got':''}">${ach.got.has(d.id)?'✔ '+esc(d.name):'? ? ? ? ?'}</li>`).join('')}
+ renderSecrets();
+ stage._key=k=>{stage._buf=((stage._buf||'')+k).slice(-4);if(stage._buf==='vonn'){ach.unlock('konami');confetti(stage,stage.clientWidth/2,stage.clientHeight/3,140);beep(523,.1);beep(1047,.2,'square',.1)}};
+ stage._open=n=>{if(n==='term')term.focus()};
+ if(boot)runBoot(stage);else chime();
+}
+function runBoot(stage){const b=document.createElement('div');b.className='boot';b.tabIndex=0;b.setAttribute('aria-label','Startup screen. Press any key to skip');
+ const lines=['VonnOS BIOS v26.12','Memory test ..... 16384 MB OK','Detecting projects ..... 5 found','Detecting awards ..... 3 found (2 champion)','Loading portfolio ...'];b.innerHTML='';stage.append(b);
+ let i=0,done=false;const end=()=>{if(done)return;done=true;clearInterval(t);b.remove();chime();document.removeEventListener('keydown',end,true)};
+ if(RM){end();return}
+ const t=setInterval(()=>{if(i<lines.length){const d=document.createElement('div');d.textContent=lines[i++];b.append(d);beep(1400,.02)}else if(i===lines.length){i++;b.insertAdjacentHTML('beforeend','<div class="pb"><b></b></div><div class="skip">Press any key or click to skip</div>')}},220);
+ setTimeout(end,2600);b.onclick=end;document.addEventListener('keydown',end,true)}
+
+/* ---------- screensaver ---------- */
+function screensaver(stage){if($('.saver',stage))return;const s=document.createElement('div');s.className='saver';s.innerHTML='<canvas></canvas>';stage.append(s);
+ const cv=$('canvas',s),ctx=cv.getContext('2d');cv.width=stage.clientWidth;cv.height=stage.clientHeight;
+ const stars=Array.from({length:160},()=>({x:(Math.random()-.5)*cv.width,y:(Math.random()-.5)*cv.height,z:Math.random()*cv.width}));
+ let bx=40,by=60,vx=2.2,vy=1.7,hue=0,run=true;const cols=['#7fe0b0','#ffd84a','#ff6b8b','#6fa8ff','#c89bff'];let ci=0;
+ ctx.font='700 34px "Pixelify Sans", monospace';const tw=ctx.measureText('VONN SALVE').width;
+ (function f(){if(!run)return;ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  stars.forEach(st=>{st.z-=4;if(st.z<=1){st.z=cv.width;st.x=(Math.random()-.5)*cv.width;st.y=(Math.random()-.5)*cv.height}const k=200/st.z,x=st.x*k+cv.width/2,y=st.y*k+cv.height/2,sz=Math.max(1,3-st.z/300)*2;ctx.fillStyle='#fff';ctx.fillRect(Math.round(x),Math.round(y),sz,sz)});
+  bx+=vx;by+=vy;if(bx<0||bx+tw>cv.width){vx*=-1;ci++}if(by<30||by>cv.height-6){vy*=-1;ci++}
+  ctx.fillStyle=cols[ci%cols.length];ctx.font='700 34px "Pixelify Sans", monospace';ctx.fillText('VONN SALVE',bx,by);
+  ctx.fillStyle='#8f9bb8';ctx.font='14px "IBM Plex Sans"';ctx.fillText('move the mouse or press a key',12,cv.height-12);requestAnimationFrame(f)})();
+ const stop=()=>{run=false;s.remove();['pointermove','keydown','pointerdown'].forEach(ev=>document.removeEventListener(ev,stop,true))};
+ setTimeout(()=>['pointermove','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,stop,true)),400)}
+
+/* ---------- bench wiring ---------- */
+const stage=$('#stage');let tab='b',crtOn=false;
+const BLURB={
+ a:'<b>A, Real desktop.</b> Land on a desktop: icons, draggable windows, a working taskbar and start menu, a terminal, a Recycle Bin. Intro is open from the first frame, so the name is never hidden. Strongest hook, most rebuild. Replaces the scrolling page (SITE-01, WORK-04 #links need a new meaning).',
+ b:'<b>B, Playground page.</b> Today\'s scrolling page, but everything does something: skippable boot, a real run&gt; terminal in the intro, a trophy shelf with confetti, filter that types, chips that hop and beep, and a secrets counter (6 to find). Recruiters skim it like now. Least rebuild.',
+ c:'<b>C, Desktop + page.</b> Opens as the A desktop, with a "View as page" button everywhere that drops into a plain scroll of the same content. Best first impression and skimmable, but two layouts to build and test.'};
+function mount(){stage._cleanup&&stage._cleanup();stage._cleanup=null;stage._key=null;stage._open=null;stage.onclick=null;stage.onpointerdown=null;$('#blurb').innerHTML=BLURB[tab];
+ if(tab==='a')mountDesktop(stage);else if(tab==='b')mountPage(stage);else mountDesktop(stage,{pageToggle:true})}
+$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));mount()});
+$('#replay').onclick=mount;
+function setSound(on){soundOn=on;const b=$('#snd');b.setAttribute('aria-pressed',on);b.textContent='Sound: '+(on?'on':'off');if(on)chime()}
+$('#snd').onclick=()=>setSound(!soundOn);
+function toggleTheme(){const d=document.documentElement,dark=d.dataset.theme!=='dark';d.dataset.theme=dark?'dark':'light';$('#thm').textContent=dark?'Light theme':'Dark theme'}
+if(matchMedia('(prefers-color-scheme: dark)').matches)toggleTheme();
+$('#thm').onclick=toggleTheme;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(stage._key&&e.key.length===1)stage._key(e.key.toLowerCase())});
+
+/* ---------- hooks checklist ---------- */
+const HOOKS=[
+ {id:'boot',t:'Boot screen (skippable)',d:'A 2-second BIOS-style startup with a progress bar. Any key or click skips it; the page is already there underneath.',prd:'MOTION-01 (today: "nothing has to be skipped")',try:()=>{if(tab!=='b'){tab='b';$$('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab==='b'))}mountPage(stage,{boot:true});$('#blurb').innerHTML=BLURB.b}},
+ {id:'terminal',t:'run> terminal',d:'Type help, projects, open idiya, cv, or sudo hire vonn. Recruiters who like it remember it.',prd:'new requirement',try:()=>{if(tab==='b')stage._open('term');else stage._open&&stage._open('term')}},
+ {id:'secrets',t:'Secrets counter',d:'6 hidden things to find, shown as a small "2/6" tracker. Gives curious visitors a reason to keep exploring.',prd:'new requirement',try:()=>{const t=$('.toast',stage);if(t){t.innerHTML=icon('trophy')+'<b>Achievement unlocked</b><small>1/6</small><span>This is what finding a secret looks like</span>';t.classList.add('show');fanfare();setTimeout(()=>t.classList.remove('show'),2600)}}},
+ {id:'trophies',t:'Trophy shelf + confetti',d:'Awards as pixel trophies on a shelf. Click one: it hops, confetti bursts, the story and photo appear.',prd:'AWARD-01, MOTION-02',try:()=>confetti(stage,stage.clientWidth/2,stage.clientHeight/2,120)},
+ {id:'windows',t:'Draggable windows, shake to tidy',d:'Grab a title bar to move a window; shake it fast and every other window minimizes.',prd:'SITE-01 (only in A or C)',try:()=>{if(tab==='b')$$('[data-tab]')[0].click()}},
+ {id:'sound',t:'Sound effects (off by default)',d:'Tiny square-wave blips: clicks, a startup chime, a fanfare for awards. Never on until the visitor turns it on.',prd:'new requirement',try:()=>{const was=soundOn;soundOn=true;fanfare();soundOn=was}},
+ {id:'crt',t:'CRT scanlines toggle',d:'Optional scanlines and a soft vignette over everything, like an old monitor. A visitor switch, default off.',prd:'new requirement',try:()=>{crtOn=!crtOn;stage.classList.toggle('crt',crtOn)}},
+ {id:'saver',t:'Screensaver when idle',d:'After a minute idle, a starfield with your name bouncing around. Any move dismisses it.',prd:'NFR-08 check',try:()=>screensaver(stage)},
+ {id:'eggs',t:'Easter eggs',d:'Pop clouds or stars, click your photo 3 times for 8-bit mode, type "vonn" anywhere for confetti, Recycle Bin jokes.',prd:'MOTION-02, MOTION-03',try:()=>{confetti(stage,60,80,60);confetti(stage,stage.clientWidth-60,80,60)}}];
+$('#hgrid').innerHTML=HOOKS.map(h=>`<div class="hk raised"><label><input type="checkbox" value="${h.id}"> ${h.t}</label><p>${h.d}</p><span class="prd">touches: ${h.prd}</span><button class="bt" data-try="${h.id}">Try it</button></div>`).join('');
+$$('[data-try]').forEach(b=>b.onclick=()=>{HOOKS.find(h=>h.id===b.dataset.try).try();stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+function summary(){const d=$('input[name="dir"]:checked');const hs=$$('#hgrid input:checked').map(i=>HOOKS.find(h=>h.id===i.value).t);
+ $('#sum').textContent=(d?'Direction: '+d.value:'Direction: (not picked)')+'\nHooks: '+(hs.length?hs.join(', '):'(none)')}
+document.addEventListener('change',e=>{if(e.target.matches('#hgrid input,input[name="dir"]'))summary()});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sum').textContent);$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Select the text and copy'}setTimeout(()=>$('#copy').textContent='Copy picks',1500)};
+
+mount();
+</script>
+</body>
+</html>
