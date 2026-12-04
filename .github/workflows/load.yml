@@ -1,0 +1,29 @@
+# NFR-02: the load test, started by hand with a preview deploy's address (plan 03 ticket 04; gate
+# item in docs/standards/production-checklist.md). The preview's login is passed with Vercel's
+# Protection Bypass for Automation secret, which Actions masks in the log.
+name: load
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Preview deploy address, for example https://<name>.vercel.app
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+      # The address and the secret reach k6 as environment variables, never pasted into the script.
+      - name: 50 visitors for 2 minutes
+        env:
+          BASE_URL: ${{ inputs.url }}
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: k6 run e2e/load/home.js
