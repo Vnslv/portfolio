@@ -1,7 +1,7 @@
 # ADR 0003: Analytics and error logging by script tag, with no npm package
 
 **Date:** 2026-12-05
-**Status:** Proposed
+**Status:** Accepted (owner, 2026-12-05)
 **PRD IDs:** NFR-05, NFR-06, NFR-09, PRIV-01, NFR-01
 
 ## Context

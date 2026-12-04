@@ -31,9 +31,9 @@
 
 - PRIV-01 acceptance 1, 3 and 4. Acceptance 2 (matches the live site) is a gate item.
 - Ticket detail: a native `<details>` with the summary "Privacy" at the end of the Links window, after the link row, in both views, readable without JavaScript; the window's existing text styles; NFR-04 holds (axe, keyboard).
-- Ticket detail: the wording is the owner-approved text in `src/content/privacy.ts`, copied exactly. Until the owner approves it, this ticket is not ready.
+- Ticket detail: the wording is the owner-approved text in `src/content/privacy.ts`, copied exactly. The owner approved it on 2026-12-05.
 
-## Privacy Wording (draft, owner approves before build)
+## Privacy Wording (approved by the owner, 2026-12-05)
 
 Summary: **Privacy**
 
@@ -58,4 +58,4 @@ Facts behind it: Vercel Web Analytics uses no cookies and stores anonymized, agg
 
 ## Stop Conditions
 
-- Conflict with the PRD, the wording not yet approved, a fact in the wording that the site contradicts, or a needed file outside "Files Allowed".
+- Conflict with the PRD, a fact in the wording that the site contradicts, or a needed file outside "Files Allowed".

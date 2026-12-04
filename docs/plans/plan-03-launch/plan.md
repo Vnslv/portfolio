@@ -12,9 +12,9 @@
 
 - Scope: the six approved IDs not yet in a plan, in one plan (owner).
 - Base: plan 03 branches stack on `feat/quality-gate`, the end of plan 02's PR stack, because PRD 0.7.1 is only there until that stack merges (owner).
-- Analytics and Sentry load by script tags, with no npm package: Vercel's analytics script and Sentry's Loader Script, so NFR-09 and `scripts/check-deps.mjs` stay as they are and the PRD does not change (owner). Recorded in ADR 0003 (Proposed; the owner accepts it with this plan).
+- Analytics and Sentry load by script tags, with no npm package: Vercel's analytics script and Sentry's Loader Script, so NFR-09 and `scripts/check-deps.mjs` stay as they are and the PRD does not change (owner). Recorded in ADR 0003, accepted by the owner on 2026-12-05.
 - The privacy note sits at the end of the Links section, in both views, and reads without JavaScript; SITE-01 keeps five sections and one page (owner).
-- The planner drafts the privacy wording (ticket 03); the owner approves or edits it before ticket 03 is built (owner).
+- The planner drafts the privacy wording (ticket 03); the owner approved it as drafted on 2026-12-05, including the opening-flag clause beyond PRIV-01's list (owner).
 - Hosting: Vercel's GitHub connection; PRs and `main` get preview deploys (owner).
 - Production follows a separate `production` branch, set as the production branch in Vercel. The owner updates it from `main` once the gate passes, which is the launch (owner). Reason: a manual workflow can only start once its file is on `main`, and production must not go live before the load test.
 - Address: a free vercel.app address; a paid domain needs the owner's approval first (NFR-03) (owner).

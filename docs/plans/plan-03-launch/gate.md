@@ -25,8 +25,8 @@
 
 Everything the owner will supply. Each item names the file or setting that takes it.
 
-- [ ] Approve or edit the privacy wording drafted in ticket 03: `tickets/03-privacy.md`, then `src/content/privacy.ts`.
-- [ ] Accept ADR 0003: `docs/adr/0003-third-party-scripts.md` status.
+- [x] Approve or edit the privacy wording (approved as drafted, 2026-12-05) drafted in ticket 03: `tickets/03-privacy.md`, then `src/content/privacy.ts`.
+- [x] Accept ADR 0003: `docs/adr/0003-third-party-scripts.md` status (accepted, 2026-12-05).
 - [ ] Vercel account (Hobby) and project from the GitHub repo; production branch set to `production`: Vercel dashboard.
 - [ ] Turn on Web Analytics for the project: Vercel dashboard.
 - [ ] Sentry account (free plan) and a Browser JavaScript project; Loader Script set to errors only; "Prevent Storing of IP Addresses" on: Sentry dashboard.
