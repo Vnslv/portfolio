@@ -1,6 +1,6 @@
 # portfolio Product Requirements (PRD)
 
-**Version:** 0.7.0
+**Version:** 0.7.1
 **Owner:** @Vnslv
 
 ## Rules (read first)
@@ -103,10 +103,11 @@ Each requirement is a level-3 heading `ID: title`, followed by a statement, acce
 
 ### WORK-03: Project details
 
-**Statement:** Each project card expands in place to show the problem, what the owner did, the stack where supplied, and any links or images.
+**Statement:** Each project card expands in place to show the problem, what the owner did, the stack where supplied, and any links or images. In the desktop view, a project opens in its own window with the same details instead.
 **Acceptance:**
 - It can be opened and closed with a keyboard.
 - Only owner-supplied or owner-checked facts are shown.
+- In the desktop view, a project's window opens from its folder in the Work window, and from its `#link` (WORK-04).
 **Status:** Approved
 
 ### WORK-04: Project links
@@ -364,6 +365,7 @@ Version 1 does not include: freelance services, a contact form, a blog, a databa
 
 | Version | Date | Change | Approved by |
 | --- | --- | --- | --- |
+| 0.7.1 | 2026-12-04 | WORK-03: project window in the desktop view | @Vnslv |
 | 0.7.0 | 2026-12-04 | Interactive redesign: SITE-01, WORK-04, MOTION-01 to MOTION-03, PRIV-01 and NFR-01 changed; added SITE-04, AWARD-04, PLAY-01 to PLAY-04 and NFR-09; out of scope extended | @Vnslv |
 | 0.6.0 | 2026-11-26 | Added MOTION-01 to MOTION-03, TOOL-01 and NFR-08; SITE-01 adds tools; NFR-04 motion exception | @Vnslv |
 | 0.5.2 | 2026-11-26 | About text moved to the intro: SITE-01, SITE-02; SITE-03 removed | @Vnslv |
