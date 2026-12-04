@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans, Pixelify_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { analyticsScript } from '@/lib/analytics';
 import { SITE_TITLE } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
 import { viewInitScript } from '@/lib/view';
@@ -32,6 +33,9 @@ export const metadata: Metadata = {
 // page without the opening, the mark does nothing. A blocked store is logged here, because the
 // motion component does not run on every page, or at all if the page scripts fail; the second mark
 // keeps the component from logging it again.
+// NFR-06, ADR 0003: read when the page is built; only a build on Vercel gets the tag.
+const analytics = analyticsScript({ VERCEL: process.env.VERCEL });
+
 const openingScript = `(function(){var d=document.documentElement;try{if(sessionStorage.getItem('opening'))return}catch(e){console.warn('motion: session storage is blocked, so the opening and confetti play on each load');d.setAttribute('data-storage-warned','')}d.setAttribute('data-opening','')})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -44,6 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: openingScript }} />
         {/* SITE-01, ADR 0002: a constant string from src/lib/view.ts, never visitor input. */}
         <script dangerouslySetInnerHTML={{ __html: viewInitScript }} />
+        {/* NFR-06, ADR 0003: Vercel Web Analytics, page views only. */}
+        {analytics ? <script src={analytics.src} defer={analytics.defer} /> : null}
       </head>
       <body>{children}</body>
     </html>

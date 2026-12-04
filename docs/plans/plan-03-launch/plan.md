@@ -28,6 +28,10 @@
   - An E2E flow proves the page works with the analytics and Sentry scripts blocked (NFR-06 acceptance 2).
 - Order: T01 and T02 both change `src/app/layout.tsx`, and T03's wording describes what they send, so tickets run in order T01 to T04 (planner). All four go to the builder (planner, per `docs/model-routing.md`).
 
+### Round 2 (2026-12-05, during T01)
+
+- The analytics script exists only on Vercel; locally and in CI `/_vercel/insights/script.js` returned 404, which failed 5 existing tests that allow no failed loads (3 in `motion.spec.ts` and `site-shell.spec.ts:417` "nothing fails to load, on /" were read; the fifth failure's name was not read before the log was overwritten). Owner chose: render the tag only when the build runs on Vercel (`VERCEL=1`, set by Vercel), so local and CI builds request nothing and every existing test stays as strict. The rule is unit-tested (`src/lib/analytics.test.ts`); `e2e/flows/launch-scripts.spec.ts` checks that a local build asks nothing of `/_vercel/`, nothing fails to load, and no cookie is set. The tag on a preview and the page working with it blocked (NFR-06 acceptance 2) move to the gate (owner).
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.

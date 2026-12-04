@@ -18,6 +18,7 @@
 - [ ] **Load test:** the `load` workflow at 50 virtual users against a preview finishes with no failed requests; p95 and error rate recorded in `evidence.md` (NFR-02).
 - [ ] **Error logging:** a test error sent from the browser console on a preview appears in Sentry, and the report holds no secrets (NFR-05).
 - [ ] **Visit counts:** a visit to the live site appears in the Vercel Web Analytics dashboard (NFR-06 acceptance 1).
+- [ ] **Analytics tag on Vercel:** on a preview the network log shows `/_vercel/insights/script.js` loaded once; with it blocked (browser request blocking) the page works normally: all five sections, the view switch and the terminal (NFR-06 acceptance 2; owner, Round 2).
 - [ ] **Privacy note matches:** on the live site the browser's network log shows requests only to the site, its `/_vercel/insights/` routes and Sentry, and no cookies; the note says the same (PRIV-01 acceptance 2 and 4).
 - [ ] **Non-commercial:** the site offers nothing for sale (NFR-07).
 
