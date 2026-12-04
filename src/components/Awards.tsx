@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Award, ProjectImage } from '../content/types';
 import { awardFacts, awardId, awardsToShow } from '../lib/awards';
 import styles from './Awards.module.css';
+import { TrophyShelf } from './TrophyShelf';
 import { Window } from './Window';
 
 // The image space is reserved by CSS (aspect ratio) before the image loads. A failed image shows
@@ -61,6 +62,8 @@ function AwardPicture({ image }: { image: ProjectImage }) {
 // leaves Awards out of the navigation in the same case.
 export function Awards({ awards }: { awards: readonly Award[] }) {
   const shown = awardsToShow(awards);
+  // The award its trophy last highlighted (AWARD-04).
+  const [chosen, setChosen] = useState<string | null>(null);
   if (shown.length === 0) return null;
   return (
     <Window
@@ -69,6 +72,7 @@ export function Awards({ awards }: { awards: readonly Award[] }) {
       icon="trophy"
       status={`${shown.length} ${shown.length === 1 ? 'award' : 'awards'}`}
     >
+      <TrophyShelf awards={shown} chosen={chosen} onChoose={setChosen} />
       <ul className={styles.list}>
         {shown.map((award) => {
           const facts = awardFacts(award);
@@ -77,6 +81,7 @@ export function Awards({ awards }: { awards: readonly Award[] }) {
               key={awardId(award)}
               id={awardId(award)}
               className={award.image ? `${styles.award} ${styles.withImage}` : styles.award}
+              data-highlight={chosen === awardId(award) ? '' : undefined}
             >
               {award.image ? <AwardPicture image={award.image} /> : null}
               <div className={styles.text}>

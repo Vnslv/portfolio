@@ -62,6 +62,14 @@ function confetti(host: HTMLElement): HTMLElement {
   return layer;
 }
 
+// A burst of the same confetti in a window, for half a second, shared with the trophy shelf
+// (AWARD-04); none with reduced motion set (MOTION-02).
+export function confettiBurst(host: HTMLElement): void {
+  if (!moving()) return;
+  const layer = confetti(host);
+  window.setTimeout(() => layer.remove(), 500);
+}
+
 // The part of the motion that needs script (MOTION-01 to MOTION-03). The rest is CSS. The markup
 // is the startup box, which CSS alone shows and removes. Nothing here hides any content.
 export function Motion() {

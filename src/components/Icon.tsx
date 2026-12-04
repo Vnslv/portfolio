@@ -11,6 +11,71 @@ const BITS = {
 
 export type IconName = keyof typeof BITS;
 
+// The trophy shelf's original 12 by 12 drawings (design brief, AWARD-04): a cup for a champion, a
+// medal for any other placement. k edge, G and g the metal, R and c the ribbon.
+const TROPHIES = {
+  cup: [
+    '............',
+    '.kkkkkkkkkk.',
+    'kkGGGGGGGgkk',
+    'k.kGGGGGgk.k',
+    'k.kGGGGGgk.k',
+    '.kkGGGGGgkk.',
+    '...kGGGgk...',
+    '....kGgk....',
+    '.....kk.....',
+    '....kggk....',
+    '...kggggk...',
+    '...kkkkkk...',
+  ],
+  medal: [
+    '..kk....kk..',
+    '..kRk..kck..',
+    '...kRkkck...',
+    '....kRck....',
+    '....kkkk....',
+    '...kGGGGk...',
+    '..kGGggGGk..',
+    '..kGgGGgGk..',
+    '..kGgGGgGk..',
+    '..kGGggGGk..',
+    '...kGGGGk...',
+    '....kkkk....',
+  ],
+} as const;
+
+const INK: Record<string, string> = {
+  k: 'var(--edge)',
+  G: 'var(--gold)',
+  g: 'var(--gold2)',
+  R: 'var(--title2)',
+  c: 'var(--badge)',
+};
+
+export type TrophyKind = keyof typeof TROPHIES;
+
+export function Trophy({ kind, size = 54 }: { kind: TrophyKind; size?: number }) {
+  const paths: Record<string, string> = {};
+  TROPHIES[kind].forEach((row, y) =>
+    [...row].forEach((mark, x) => {
+      if (mark in INK) paths[mark] = `${paths[mark] ?? ''}M${x} ${y}h1v1h-1z`;
+    }),
+  );
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 12 12"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {Object.entries(paths).map(([mark, d]) => (
+        <path key={mark} d={d} fill={INK[mark]} />
+      ))}
+    </svg>
+  );
+}
+
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const pixels = [...BITS[name]].flatMap((bit, i) =>
     bit === '1'

@@ -36,6 +36,13 @@
 - Builder calls: the prompt is rendered on the server and disabled until script runs, so the intro never shifts; the input is named "Terminal"; `theme` presses the theme toggle's own button so its label and stored choice change as with a click; any recognized command, `open` with any name included, finds the "ran a terminal command" secret, an unknown command does not; terminal lines are `div`s, not paragraphs, so the intro's paragraph checks are unchanged.
 - Gap for the planner: the design brief names IBM Plex Mono for the terminal, but the site does not load it; the terminal uses the system monospace font until a ticket loads it (that touches `src/app/layout.tsx` and NFR-01).
 
+### Round 5 (2026-12-04, during T04)
+
+- Builder calls: `Motion.tsx` exports `confettiBurst(host)`, the same confetti for half a second and none with reduced motion; the awards' own once-per-visit confetti is unchanged. T05 can reuse it for "vonn" and `sudo hire vonn`.
+- The cup and medal are the board's 12 by 12 drawings in `Icon.tsx` (`Trophy`), drawn only in tokens: the board's ribbon colors (`#e2574c`, `#6fa8ff`) are not tokens, so the ribbon uses `--title2` and `--badge`. The plank's lighter top and darker bottom edges are `--plank` mixed with white and black.
+- A trophy is a button named by its placement and hackathon, pressed (`aria-pressed`) when its award is highlighted; the highlight is a `--title` outline on the award, so nothing moves. Trophies are disabled until script runs.
+- The fanfare plays on a trophy press, except on the press that finds "Trophy hunter", where the secret's toast plays it.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
