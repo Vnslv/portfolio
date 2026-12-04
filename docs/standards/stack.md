@@ -19,7 +19,7 @@ pnpm add -D vitest @vitest/coverage-v8 @playwright/test @axe-core/playwright pre
 Then:
 
 1. Set `"packageManager": "pnpm@<version>"` in `package.json` (CI's pnpm setup reads it).
-2. Add Sentry with its wizard, keeping the DSN in `.env` and listing every variable name in `.env.example`.
+2. Add Sentry by its Loader Script, as [ADR 0003](../adr/0003-third-party-scripts.md) records (no npm package, NFR-09), listing every variable name in `.env.example`.
 3. Create `lighthouserc.json` with budgets from the PRD's page-speed `NFR-` IDs.
 
 ## Required Package Scripts

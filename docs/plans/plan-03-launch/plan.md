@@ -1,0 +1,47 @@
+# Plan 03: Launch
+
+## Scope
+
+**PRD IDs:** PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07
+
+**Outcome:** the site is live on Vercel's free plan at a free vercel.app address, counting visits with Vercel Web Analytics, reporting errors to Sentry, with a privacy note in Links, after a 50-visitor load test on a preview passed. Launch is the owner updating the `production` branch.
+
+## Decisions
+
+### Round 1 (2026-12-05)
+
+- Scope: the six approved IDs not yet in a plan, in one plan (owner).
+- Base: plan 03 branches stack on `feat/quality-gate`, the end of plan 02's PR stack, because PRD 0.7.1 is only there until that stack merges (owner).
+- Analytics and Sentry load by script tags, with no npm package: Vercel's analytics script and Sentry's Loader Script, so NFR-09 and `scripts/check-deps.mjs` stay as they are and the PRD does not change (owner). Recorded in ADR 0003 (Proposed; the owner accepts it with this plan).
+- The privacy note sits at the end of the Links section, in both views, and reads without JavaScript; SITE-01 keeps five sections and one page (owner).
+- The planner drafts the privacy wording (ticket 03); the owner approves or edits it before ticket 03 is built (owner).
+- Hosting: Vercel's GitHub connection; PRs and `main` get preview deploys (owner).
+- Production follows a separate `production` branch, set as the production branch in Vercel. The owner updates it from `main` once the gate passes, which is the launch (owner). Reason: a manual workflow can only start once its file is on `main`, and production must not go live before the load test.
+- Address: a free vercel.app address; a paid domain needs the owner's approval first (NFR-03) (owner).
+- Load test: k6 (`docs/standards/stack.md`), run by a manual GitHub workflow with the preview address, passing Vercel's preview login with a Protection Bypass for Automation secret saved in GitHub (owner).
+- Sentry's test error (NFR-05) is sent by hand from the browser console on a preview; nothing on the site can trigger it (owner).
+- Planner calls, confirmed with the owner's yes to the summary on 2026-12-05:
+  - Sentry captures errors only: no tracing, no session replay, no personal data (`sendDefaultPii` off).
+  - Analytics counts page views only; custom events are out of scope (PRD, Out Of Scope).
+  - Sentry's script address is the public `NEXT_PUBLIC_SENTRY_LOADER_URL`, listed in `.env.example`; without it the site runs without Sentry.
+  - `docs/standards/stack.md` setup step 2 points to ADR 0003 instead of Sentry's wizard.
+  - An E2E flow proves the page works with the analytics and Sentry scripts blocked (NFR-06 acceptance 2).
+- Order: T01 and T02 both change `src/app/layout.tsx`, and T03's wording describes what they send, so tickets run in order T01 to T04 (planner). All four go to the builder (planner, per `docs/model-routing.md`).
+
+## Design Spec
+
+The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
+
+## Tasks
+
+- [ ] T01 Vercel Web Analytics script tag and ADR 0003 in force (NFR-06, NFR-09) -> tickets/01-analytics.md
+- [ ] T02 Sentry Loader Script, errors only (NFR-05, NFR-09) -> tickets/02-sentry.md
+- [ ] T03 Privacy note in Links (PRIV-01) -> tickets/03-privacy.md
+- [ ] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
+
+## Out Of Scope
+
+- Custom analytics events, Speed Insights, Sentry tracing and session replay.
+- A custom or paid domain; any paid plan (NFR-03).
+- New site behaviour to trigger test errors.
+- Changes to the PRD; NFR-03 and NFR-07 are met by the owner's account settings, confirmed in the gate.
