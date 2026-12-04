@@ -93,3 +93,15 @@
     opacity: 0;
   }
 }
+
+/* The screen-wide confetti layer (PLAY-04, PLAY-01). */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.screen > div {
+  height: 100%;
+}

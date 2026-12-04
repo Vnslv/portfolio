@@ -43,6 +43,18 @@
 - A trophy is a button named by its placement and hackathon, pressed (`aria-pressed`) when its award is highlighted; the highlight is a `--title` outline on the award, so nothing moves. Trophies are disabled until script runs.
 - The fanfare plays on a trophy press, except on the press that finds "Trophy hunter", where the secret's toast plays it.
 
+### Round 6 (2026-12-04, during T05)
+
+- `sudo hire vonn` confetti is wired here in `Terminal.tsx`, outside T05's file list, as the owner moved it from T03 (Round 4).
+- Builder calls:
+  - The poppable sky is a new fixed layer (`Eggs.tsx`, rendered by `Motion`) just above the drawn sky and behind the page, drifting with the same `--drift` on the same tile (640 px of clouds by day, 512 px of stars by night); `tokens.css` is unchanged. It is hidden from assistive technology.
+  - A click pops a piece only when it lands on no window, text or control: the page wrappers cover the layer, so the click is matched to a piece by position. Three pops find the cloud secret; a popped piece comes back after 4 s.
+  - Typing "vonn" counts only keys typed outside a text field; it throws a screen-wide confetti burst (`screenConfetti` in `Motion.tsx`, shared with `sudo hire vonn`) and finds "Name dropper".
+  - Every third click on the photo turns the 8-bit look on or off (an SVG pixel filter and 12 by 3 pixel sunglasses in `--edge`); the first time finds "8-bit mode". The picture and its description are unchanged.
+  - With reduced motion: the sky and the pieces are still, a popped piece just goes, the sunglasses appear without dropping, and no confetti plays; every egg still finds its secret.
+- Test-only changes outside the file list: `motion.spec.ts` counts the poppable sky as the sky (its drift is the sky's, already exempt in MOTION-03) and expects both drifting layers with the same timing; `Motion.test.tsx` compares the startup box's markup on its own and still checks the whole output, sky included, for sections, headings and controls.
+- NFR-01: the page's compressed script grew from 164,445 to 165,413 bytes (+968); its CSS is 8,499 of the 10,240-byte cap.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

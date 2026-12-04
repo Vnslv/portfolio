@@ -115,3 +115,33 @@
     min-height: 196px;
   }
 }
+
+/* The 8-bit look (PLAY-04): the photo in big pixels, with pixel sunglasses that drop in; with
+   reduced motion they are simply there. The photo and its description are unchanged. */
+.picture {
+  position: relative;
+}
+
+.picture[data-8bit] .img {
+  filter: url(#pixel-photo) saturate(1.4);
+}
+
+.sunglasses {
+  position: absolute;
+  top: 34%;
+  left: 20%;
+  width: 60%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sunglasses {
+    animation: drop-in 0.4s steps(4);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-140%);
+  }
+}

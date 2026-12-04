@@ -69,6 +69,8 @@ async function record(page: Page) {
         let kind = 'other';
         if ('transitionProperty' in animation) kind = 'hover';
         else if (effect.pseudoElement === '::before' && el === document.body) kind = 'sky';
+        // The poppable clouds and stars drift with the sky (PLAY-04, MOTION-02).
+        else if (el.closest('[data-sky]')) kind = 'sky';
         else if (el.closest('[data-boot]')) kind = el.matches('[data-boot]') ? 'boot' : 'fill';
         else if (el.closest('[data-confetti]')) kind = 'confetti';
         else if (el.closest('[data-term]')) kind = el.matches('[data-caret]') ? 'caret' : 'typed';
@@ -113,12 +115,13 @@ const animating = (page: Page) =>
   );
 
 // The same without the Tools pieces, which keep bobbing (TOOL-01; MOTION-03 lets idle bobbing
-// run on).
+// run on), and without the poppable sky, which drifts with the sky layer (PLAY-04).
 const besidesBobbing = (page: Page) =>
   page.evaluate(() =>
     document
       .getAnimations()
       .filter((a) => !/bob$/.test((a as CSSAnimation).animationName ?? ''))
+      .filter((a) => !(a.effect as KeyframeEffect).target?.closest('[data-sky]'))
       .map((a) => {
         const effect = a.effect as KeyframeEffect;
         const el = effect.target;
@@ -777,16 +780,18 @@ test.describe('MOTION-02 the sky and the confetti', () => {
       await page.emulateMedia({ colorScheme: scheme });
       await record(page);
       await page.goto('/');
-      await expect.poll(async () => (await ofKind(page, 'sky')).length).toBe(1);
-      const [sky] = await ofKind(page, 'sky');
-      expect(sky).toMatchObject({
-        duration: seconds * 1000,
-        iterations: Infinity,
-        properties: ['transform'],
-      });
-      // The build writes translateX(n) as translate(n).
-      expect(sky?.frames.at(-1)).toMatch(new RegExp(`^translateX?\\(-${tile}px\\)$`));
-      expect(sky?.timing).toContain(`steps(${steps})`);
+      // The drawn sky and the poppable clouds or stars over it (PLAY-04), drifting together.
+      await expect.poll(async () => (await ofKind(page, 'sky')).length).toBe(2);
+      for (const sky of await ofKind(page, 'sky')) {
+        expect(sky).toMatchObject({
+          duration: seconds * 1000,
+          iterations: Infinity,
+          properties: ['transform'],
+        });
+        // The build writes translateX(n) as translate(n).
+        expect(sky.frames.at(-1)).toMatch(new RegExp(`^translateX?\\(-${tile}px\\)$`));
+        expect(sky.timing).toContain(`steps(${steps})`);
+      }
       expect(tile / steps).toBe(2);
     });
 
