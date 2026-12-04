@@ -1,0 +1,22 @@
+# Plan 02 Gate
+
+**Status:** In progress
+
+## Checklist
+
+- [ ] Every PRD ID in scope has a passing evidence row and an E2E flow (`e2e/flows/`).
+- [ ] `ci-pass` is green on the final commit.
+- [ ] Production gate items done and confirmed by the owner ([production checklist](../../standards/production-checklist.md#gate-items)):
+  - [ ] API limits: none; plan 02 adds no provider.
+  - [ ] Spending caps: none; plan 02 adds no paid service.
+  - [ ] Load test: not in scope (NFR-02 is plan 03).
+  - [ ] Error logging: not in scope (NFR-05 is plan 03).
+- [ ] Lighthouse passes for phones (page view) and desktop settings (desktop view) on the preview deploy (NFR-01).
+- [ ] The owner has tried both views on a phone and a laptop.
+- [ ] Independent review in a fresh session: owed.
+- [ ] Verified SHA: owed
+- [ ] Owner accepts the redesign: owed
+
+## Owed
+
+- [ ] Nothing from the owner yet: all wording is approved in PRD 0.7.0.
