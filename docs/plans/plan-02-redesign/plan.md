@@ -29,6 +29,13 @@
 - Builder calls: later triggers find a secret with `findSecret(id)` (`src/lib/secrets.ts`), which dispatches the `vonn:secret` event the E2E flow also uses; a secret's toast goes after 4 s, the final one (with its link) stays until closed; the final message and CV link also stay in the list; the Secrets component sits before the taskbar so the theme toggle stays last.
 - Test-only changes outside the file list: `motion.spec.ts` leaves the secrets' storage warning out of motion's warnings; `quality-gate.spec.ts` waits for the role filter to be enabled before focusing it (a race the extra component exposed).
 
+### Round 4 (2026-12-04, during T03)
+
+- Terminal wording the PRD left open (owner): help reads "Commands: " and the command list; `theme` switches and answers with the name of the theme now in force ("Dark theme" or "Light theme", the toggle's labels); `sound` answers "Sound on" or "Sound off"; an unknown `open` name answers "No section or project called '<name>'. Try projects." The greeting is the approved board's. In `src/content/terminal.ts`.
+- Confetti for `sudo hire vonn` moves to T05, which makes a shared confetti helper (the one in `Motion.tsx` is not exported) and wires it to both eggs (owner).
+- Builder calls: the prompt is rendered on the server and disabled until script runs, so the intro never shifts; the input is named "Terminal"; `theme` presses the theme toggle's own button so its label and stored choice change as with a click; any recognized command, `open` with any name included, finds the "ran a terminal command" secret, an unknown command does not; terminal lines are `div`s, not paragraphs, so the intro's paragraph checks are unchanged.
+- Gap for the planner: the design brief names IBM Plex Mono for the terminal, but the site does not load it; the terminal uses the system monospace font until a ticket loads it (that touches `src/app/layout.tsx` and NFR-01).
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

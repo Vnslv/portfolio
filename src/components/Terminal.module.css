@@ -1,0 +1,77 @@
+/* PLAY-01 (design brief, Terminal): --term with --termText, monospace 14 px, echoed commands in
+   white. Sunken, like the page's fields. */
+.term {
+  min-width: 0;
+  padding: 0 10px;
+  background: var(--term);
+  color: var(--termText);
+  font:
+    600 14px/1.5 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  border: 2px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+.greeting {
+  margin: 0;
+  padding-top: 8px;
+}
+
+.greeting b {
+  color: #ffffff;
+}
+
+.output {
+  max-height: 14em;
+  overflow: auto;
+}
+
+.output div {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output a {
+  color: var(--termText);
+}
+
+.echo {
+  color: #ffffff;
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  caret-color: var(--termText);
+}
+
+.input::placeholder {
+  color: var(--termText);
+  opacity: 0.75;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--termText);
+  outline-offset: 4px;
+}
+
+/* Phones: one line until the visitor types, so the awards stay near the top (owner). */
+@media (max-width: 639px) {
+  .term:not([data-grown]) .greeting {
+    display: none;
+  }
+}

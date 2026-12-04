@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { profile as content } from '../content/profile';
 import type { Profile, ProjectImage } from '../content/types';
 import { LinkItem } from './Links';
+import { Terminal } from './Terminal';
 import { Window } from './Window';
 import styles from './Intro.module.css';
 
@@ -63,6 +64,7 @@ export function Intro({ profile = content }: { profile?: Profile }) {
             </a>
             <LinkItem label="Resume" icon="doc" url={profile.cvUrl} newTab={false} />
           </div>
+          <Terminal />
         </div>
       </div>
     </Window>
