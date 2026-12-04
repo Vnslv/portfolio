@@ -60,10 +60,7 @@ test.describe('PLAY-01 terminal, page view', () => {
     await expect(log(page)).toContainText('Dark theme');
     await expect(page.getByRole('button', { name: 'Light theme' })).toBeVisible();
     await type(page, 'sound');
-    await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(page.getByRole('button', { name: 'Sound off', exact: true })).toBeVisible();
     await expect(log(page)).toContainText('Sound on');
     await type(page, 'clear');
     await expect(log(page)).toHaveText('');

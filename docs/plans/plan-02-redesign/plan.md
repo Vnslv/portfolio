@@ -122,6 +122,12 @@
   - On a short screen the eight desk icons ran under the copyright line; they now wrap into a second column above it.
   - Tests first: 3 `fit` unit tests and the E2E "dragging a window keeps its size; after the screen shrinks every title bar is on screen" in `desktop-windows.spec.ts`, both red before the fix.
 
+### Round 12 (2026-12-05, plan 02 review fixes)
+
+- T01 review, required fix: the sound toggle did not name the state it switches to (ticket 01, Tests First 3). Owner first chose visible "Sound on" / "Sound off"; that made the phone taskbar 13 px too wide at 320 px and used the spare room at 640 px with five sections (16 E2E tests failed). Owner then chose: the visible text stays "Sound", pressed in while on; the accessible name says the state it switches to, "Sound on" / "Sound off", which contains the visible word (WCAG 2.5.3); no `aria-pressed` (owner). In `src/components/SoundToggle.tsx` and `.module.css`.
+- Review fixes go on the `review/plan-02` branch, on top of `feat/quality-gate`, opened as one review-fixes PR, instead of on each ticket's branch, which would mean merging up through the stack (owner).
+- Tests updated for the name: `play-sound.spec.ts` (name in both states, no `aria-pressed`, visible text "Sound"), `play-terminal.spec.ts` and `site-shell.spec.ts` (the button found by its name "Sound on"). Plan 03's `links-privacy.spec.ts` finds the button by its slot instead of its name, fixed on `feat/privacy`.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
