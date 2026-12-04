@@ -8,7 +8,15 @@ export default defineConfig({
   testIgnore: '_example-flow.spec.ts',
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL },
+  // The flows written for the page layout run in the page view: a saved choice wins over the
+  // width (SITE-01). Flows for the views and the desktop clear it with their own storageState.
+  use: {
+    baseURL,
+    storageState: {
+      cookies: [],
+      origins: [{ origin: baseURL, localStorage: [{ name: 'view', value: 'page' }] }],
+    },
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'pnpm start',

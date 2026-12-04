@@ -95,3 +95,98 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     </svg>
   );
 }
+
+// The desktop's original 12 by 12 icons (design brief, Desktop). k edge, w paper, T and t the
+// title colors, G and g the metal.
+const DESK = {
+  exe: [
+    'kkkkkkkkkkkk',
+    'kTTTTTTTtkwk',
+    'kkkkkkkkkkkk',
+    'kwwwwwwwwwwk',
+    'kwkkkwwwwwwk',
+    'kwwwwwwwwwwk',
+    'kwkkkkkkwwwk',
+    'kwwwwwwwwwwk',
+    'kwkkkkkwwwwk',
+    'kwwwwwwwwwwk',
+    'kkkkkkkkkkkk',
+    '............',
+  ],
+  folder: [
+    '............',
+    '.kkkkk......',
+    'kGGGGGkkkkk.',
+    'kGGGGGGGGGGk',
+    'kkkkkkkkkkkk',
+    'kGGGGGGGGGGk',
+    'kGGGGGGGGGgk',
+    'kGGGGGGGGGgk',
+    'kGGGGGGGGGgk',
+    'kGgggggggggk',
+    'kkkkkkkkkkkk',
+    '............',
+  ],
+  trophy: [...TROPHIES.cup],
+  toolbox: [
+    '............',
+    '....kkkk....',
+    '...k....k...',
+    'kkkkkkkkkkkk',
+    'kTTTTTTTTTtk',
+    'kTTTTTTTTTtk',
+    'kkkkkGGkkkkk',
+    'kTTTTGGTTTtk',
+    'kTTTTTTTTTtk',
+    'kttttttttttk',
+    'kkkkkkkkkkkk',
+    '............',
+  ],
+  link: [
+    '............',
+    '......kkkk..',
+    '.....kTTTTk.',
+    '....kTkkkTk.',
+    '....kTk.kTk.',
+    '..kkkTkkTk..',
+    '.kTTkkkTk...',
+    'kTkkTkkk....',
+    'kTk.kTk.....',
+    'kTkkkTk.....',
+    '.kTTTk......',
+    '..kkk.......',
+  ],
+} as const;
+
+const DESK_INK: Record<string, string> = {
+  k: 'var(--edge)',
+  w: 'var(--field)',
+  T: 'var(--title)',
+  t: 'var(--title2)',
+  G: 'var(--gold)',
+  g: 'var(--gold2)',
+};
+
+export type DeskIconName = keyof typeof DESK;
+
+export function DeskIcon({ name, size = 40 }: { name: DeskIconName; size?: number }) {
+  const paths: Record<string, string> = {};
+  DESK[name].forEach((row, y) =>
+    [...row].forEach((mark, x) => {
+      if (mark in DESK_INK) paths[mark] = `${paths[mark] ?? ''}M${x} ${y}h1v1h-1z`;
+    }),
+  );
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 12 12"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {Object.entries(paths).map(([mark, d]) => (
+        <path key={mark} d={d} fill={DESK_INK[mark]} />
+      ))}
+    </svg>
+  );
+}

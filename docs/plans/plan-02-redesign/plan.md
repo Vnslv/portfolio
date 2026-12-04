@@ -67,6 +67,22 @@
 - Test-only changes outside the file list: `play-terminal.spec.ts` expects `desktop` and `page` in help (PLAY-01); `site-shell.spec.ts` and `taskbar-focus.spec.ts` expect the switch in the bar from 1000 px (items, keyboard order, button count; not on the not-found page); `motion.spec.ts` leaves the switch's invisible label copies out of its hidden-text check and the view's storage warning out of motion's warnings, and the durations test now hovers a Tools piece so its hop always happens and is counted (a piece could slide under the still pointer while scrolling, failing 1 run in 6).
 - NFR-01: the page's compressed script grew from 165,413 to 166,871 bytes (+1,458); CSS is 9,074 of the 10,240-byte cap. The desktop layer is its own chunk, requested only in the desktop view.
 
+### Round 8 (2026-12-04, during T07)
+
+- Builder calls:
+  - Window state is a pure reducer (`desktop/windows.ts`): open, focus, minimize, maximize, close, move (a dragged window keeps 80 by 40 px on screen). `place` puts Intro.exe at the left after the icons and Awards below and to its right, overlapping; the others cascade; below 640 px every window is full width under the icons.
+  - The title-bar buttons (_ , □ , ×, named "Minimize", "Maximize" or "Close" and the window's title) are added by the desktop layer, after each title, only while it is ready: rendered on the server they would be controls that do not work before script (a Tools unit test caught this). Maximize is a pressed toggle.
+  - Icons are buttons in a "Desktop" navigation landmark and the sticky note a "Sticky note" aside (axe's region rule). A single click selects, a double click opens; Enter, Space and touch open at once.
+  - Opening focuses the window; closing gives focus back to its opener, or its icon; minimizing puts focus on its icon. Escape closes the window holding focus. Focus or a press in a window brings it to the front. A link to a section or project opens and focuses its window, and still works as a link.
+  - MOTION-01 in the desktop view: Intro.exe is simply there (no animation); Awards pops in 350 ms later on the first view of a visit, and at once on later views or with reduced motion. Below 640 px only Intro opens, since Awards would cover it. The page's startup box does not show in the desktop view. A window pops (0.3 s, steps) when it opens; closing and minimizing are instant.
+  - The copyright footer stays on screen at the bottom left of the desk, clear of the Secrets button (seen in a screenshot).
+  - `position: fixed !important` on desktop windows: the awards' confetti sets an inline relative position on its window (`Motion.tsx`).
+- Test-only changes outside the file list:
+  - `playwright.config.ts` saves the page view (`view=page`) for every flow, since they were written for the page layout; `site-views.spec.ts` and `desktop-windows.spec.ts` clear it. `site-shell.spec.ts` then expects the bar's switch to read "Try the desktop".
+  - `site-views.spec.ts`: the intro's link is used by keyboard (in the desktop view Awards overlaps it); the desktop chunk count is polled (its responses are read as they arrive, a race in the full run).
+  - `links-cv.spec.ts`: the photo's axe test is split into one test per theme and size, same checks; as one test it ran 8 loads and 8 full scans in 30 s and timed out under full-suite load (once in T06, twice in T07).
+- NFR-01: the page's compressed script grew from 166,871 to 167,082 bytes (+211; the desktop layer is its own chunk, loaded only in the desktop view); CSS is 9,348 of the 10,240-byte cap.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

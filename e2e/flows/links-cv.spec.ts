@@ -455,12 +455,13 @@ test.describe('the intro photo', () => {
     });
   });
 
-  test('accessibility: no axe violations in either theme, loaded or failed, on a phone and a desktop', async ({
-    page,
-  }) => {
-    for (const scheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
-      for (const size of [phone, desktop]) {
+  // One test per theme and size, so each pair of full scans has its own time (plan-02, T07).
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const size of [phone, desktop]) {
+      test(`accessibility: no axe violations, loaded or failed, ${scheme} theme at ${size.width} px`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize(size);
         await page.goto('/');
         await expect(photo(page)).toBeVisible();
@@ -470,8 +471,7 @@ test.describe('the intro photo', () => {
         await page.goto('/');
         await expect(figure(page).getByText(ALT)).toBeVisible();
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-        await page.unroute(`**${SMALL}`);
-      }
+      });
     }
-  });
+  }
 });
