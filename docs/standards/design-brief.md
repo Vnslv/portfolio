@@ -89,7 +89,7 @@ Requirements: PRD 0.7.0 (SITE-01, SITE-04, AWARD-04, PLAY-01 to PLAY-04). Direct
 
 - Design values come only from these tokens. No ad-hoc colors, radii, or shadows.
 - Page view: one scrolling page of fixed windows. No dragging, and no minimize, maximize, or close buttons. Desktop view (SITE-04): windows move by their title bar and have minimize, maximize and close buttons; see "Desktop view" below.
-- From 900 px wide: one centered column of at most 1040 px with no folder tree, projects are rows, and the taskbar shows every section with its icon, the current one in the title colors, and the theme toggle. Below that the taskbar has a Menu button; the section buttons also show from 640 px (owner, 2026-11-25).
+- From 900 px wide: one centered column of at most 1040 px with no folder tree, projects are rows, and the taskbar shows every section with its icon, the current one in the title colors, and the theme toggle. Below 640 px the taskbar has a Menu button and the current section's name, which shortens with an ellipsis when space is tight; from 640 px the section buttons replace the Menu (owner, 2026-11-25; Menu dropped from 640 px for the sound toggle, owner, 2026-12-04). The sound toggle sits just left of the theme toggle (PLAY-03).
 - The theme toggle sits at the right of the taskbar and names the theme it switches to.
 - Below 640 px, award photos are 120 px wide beside their text and the profile photo is 108 by 120 px, to keep NFR-01 (owner, 2026-11-25). An award photo opens its full image.
 - Headings keep real capitalization (eHanda, HeronPay, UMak Kalinga).

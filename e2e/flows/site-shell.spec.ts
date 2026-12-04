@@ -23,6 +23,8 @@ async function sectionOrder(page: Page) {
 }
 
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Taskbar' });
+// The theme toggle; the sound toggle (PLAY-03) is the bar's other script-mounted button.
+const themeButton = (page: Page) => bar(page).getByRole('button', { name: /theme$/ });
 const barLink = (page: Page, label: string) =>
   bar(page).getByRole('link', { name: label, exact: true });
 
@@ -169,7 +171,9 @@ test.describe('SITE-01, SITE-02 page shell', () => {
         await expect(bar(page).locator('summary')).toBeHidden();
         await expect(bar(page).locator('details')).toBeHidden();
         // The text that names the current section (a direct child span) is hidden from 900 px.
-        await expect(bar(page).locator(':scope > span:not([data-theme-slot])')).toBeHidden();
+        await expect(
+          bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+        ).toBeHidden();
         for (const [i, id] of IDS.entries()) {
           const link = barLink(page, LABELS[i] ?? '');
           await expect(link).toBeVisible();
@@ -185,8 +189,8 @@ test.describe('SITE-01, SITE-02 page shell', () => {
 
       test('the theme toggle is at the right, after the last section button', async ({ page }) => {
         await page.goto('/');
-        await expect(bar(page).locator('button')).toBeVisible();
-        const toggle = await bar(page).locator('button').boundingBox();
+        await expect(themeButton(page)).toBeVisible();
+        const toggle = await themeButton(page).boundingBox();
         const links = await barLink(page, 'Links').boundingBox();
         const nav = await bar(page).boundingBox();
         expect(toggle!.x).toBeGreaterThan(links!.x + links!.width);
@@ -219,19 +223,21 @@ test.describe('SITE-01, SITE-02 page shell', () => {
         );
       });
 
-      test('the keyboard reaches every section button in order, then the toggle; Enter goes', async ({
+      test('the keyboard reaches every section button in order, then sound, then the theme toggle; Enter goes', async ({
         page,
       }) => {
         await page.goto('/');
         // The toggle button exists once the page has hydrated; it is the last stop.
-        await expect(bar(page).locator('button')).toBeVisible();
+        await expect(themeButton(page)).toBeVisible();
         await barLink(page, 'Welcome').focus();
         for (const label of LABELS.slice(1)) {
           await page.keyboard.press('Tab');
           await expect(barLink(page, label)).toBeFocused();
         }
         await page.keyboard.press('Tab');
-        await expect(bar(page).locator('button')).toBeFocused();
+        await expect(bar(page).getByRole('button', { name: 'Sound' })).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(themeButton(page)).toBeFocused();
         await barLink(page, 'Links').focus();
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL('/#links');
@@ -315,20 +321,25 @@ test.describe('SITE-01, SITE-02 page shell', () => {
       await page.goto('/');
       await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
       await expect(bar(page).locator('summary')).toBeVisible();
-      await expect(bar(page).locator(':scope > span:not([data-theme-slot])')).toBeVisible();
+      await expect(
+        bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+      ).toBeVisible();
       await expect(bar(page).locator('a.button:visible')).toHaveCount(0);
     });
   }
 
   for (const width of [640, 768, 899]) {
-    test(`640 to 899 px nothing changed, at ${width} px: Menu and section buttons without icons`, async ({
+    // The Menu goes from 640 px, where every section has its own button (owner, 2026-12-04).
+    test(`640 to 899 px, at ${width} px: section buttons without icons, no Menu`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
       await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
-      await expect(bar(page).locator('summary')).toBeVisible();
-      await expect(bar(page).locator(':scope > span:not([data-theme-slot])')).toBeHidden();
+      await expect(bar(page).locator('summary')).toBeHidden();
+      await expect(
+        bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+      ).toBeHidden();
       for (const label of LABELS) {
         await expect(barLink(page, label)).toBeVisible();
         await expect(barLink(page, label).locator('svg')).toBeHidden();
@@ -483,9 +494,10 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
   }
 
   // The narrowest and widest width of each bar layout. "Projects" is longer than the old name.
-  const NARROW = ['Menu', 'Projects', 'Dark theme'];
-  const MIDDLE = ['Menu', ...LABELS, 'Dark theme'];
-  const WIDE = [...LABELS, 'Dark theme'];
+  // Sound sits left of the theme toggle (PLAY-03); from 640 px the Menu is gone (owner, 2026-12-04).
+  const NARROW = ['Menu', 'Projects', 'Sound', 'Dark theme'];
+  const MIDDLE = [...LABELS, 'Sound', 'Dark theme'];
+  const WIDE = [...LABELS, 'Sound', 'Dark theme'];
   for (const [width, shown] of [
     [320, NARROW],
     [390, NARROW],
@@ -498,7 +510,7 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
     test(`the bar fits on one row, inside the screen, at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/#work');
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       await expect(bar(page).locator('a[href="#work"][aria-current="true"]')).toHaveCount(1);
       const items = await bar(page).evaluate((nav) =>
         [
@@ -516,7 +528,12 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
               right: box.right,
               top: box.top,
               bottom: box.bottom,
-              clipped: el.scrollWidth > el.clientWidth && el.clientWidth > 0,
+              // Below 640 px the section name shortens with an ellipsis by design (owner,
+              // 2026-12-04); nothing else may be cut.
+              clipped:
+                el.scrollWidth > el.clientWidth &&
+                el.clientWidth > 0 &&
+                getComputedStyle(el).textOverflow !== 'ellipsis',
             };
           }),
       );
@@ -618,7 +635,7 @@ test.describe('SITE-01, SITE-02 the about text is in Welcome and there is no Abo
     }) => {
       await page.setViewportSize(size);
       await page.goto('/');
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       for (const i of [4, 3, 2, 1, 0]) {
         await reveal(page);
         await barLink(page, LABELS[i] ?? '').click();
@@ -686,15 +703,22 @@ test.describe('SITE-01 the room in the bar', () => {
         ),
       ].filter((el) => el.checkVisibility());
       const boxes = items.map((el) => el.getBoundingClientRect());
-      const [before, toggle] = boxes.slice(-2);
+      // The sound and theme toggles sit together at the right (PLAY-03); the room is before them.
+      const right = items.findIndex((el) => el.hasAttribute('data-sound-slot'));
+      const [before, toggle] = [boxes[right - 1], boxes[right]];
       if (!before || !toggle) throw new Error('the bar is empty');
       return {
-        // The space between the theme toggle and what is before it, beyond the usual gap.
+        // The space between the toggles and what is before them, beyond the usual gap.
         free: toggle.left - before.right - parseFloat(getComputedStyle(nav).columnGap),
         outside: boxes.filter((b) => b.left < 0 || b.right > window.innerWidth).length,
         rows:
           Math.max(...boxes.map((b) => b.top)) < Math.min(...boxes.map((b) => b.bottom)) ? 1 : 2,
-        clipped: items.filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth).length,
+        clipped: items.filter(
+          (el) =>
+            el.clientWidth > 0 &&
+            el.scrollWidth > el.clientWidth &&
+            getComputedStyle(el).textOverflow !== 'ellipsis',
+        ).length,
         sideways: document.documentElement.scrollWidth > window.innerWidth,
       };
     });
@@ -714,7 +738,7 @@ test.describe('SITE-01 the room in the bar', () => {
     }) => {
       await page.setViewportSize({ width: 640, height: 800 });
       await page.goto(path);
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       expect((await loadedFonts(page)).join()).toMatch(/Plex/);
       await expect(bar(page).locator(':scope > a:visible')).toHaveCount(5);
       const room = await measure(page);
@@ -728,7 +752,7 @@ test.describe('SITE-01 the room in the bar', () => {
       await page.route('**/_next/static/media/**', (route) => route.abort());
       await page.setViewportSize({ width: 640, height: 800 });
       await page.goto(path);
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       expect(await loadedFonts(page)).toEqual([]);
       await expect(bar(page).locator(':scope > a:visible')).toHaveCount(5);
       expect(await measure(page)).toMatchObject(FITS);
@@ -739,7 +763,7 @@ test.describe('SITE-01 the room in the bar', () => {
     test(`at ${width} px the five sections fit on one row`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/#work');
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       await expect(bar(page).locator(':scope > a:visible')).toHaveCount(5);
       expect(await measure(page)).toMatchObject(FITS);
     });
@@ -752,7 +776,7 @@ test.describe('SITE-01 the room in the bar', () => {
       if (blocked) await page.route('**/_next/static/media/**', (route) => route.abort());
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto('/#work');
-      await expect(bar(page).locator('button')).toBeVisible();
+      await expect(themeButton(page)).toBeVisible();
       await loadedFonts(page);
       const bad: unknown[] = [];
       for (let width = 320; width <= 960; width += 1) {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Section } from '../lib/awards';
 import { SECTIONS, type SectionId } from '../lib/site';
 import { Icon } from './Icon';
+import { SoundToggle } from './SoundToggle';
 import styles from './Taskbar.module.css';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -103,6 +104,7 @@ export function Taskbar({
         </a>
       ))}
       <span className={styles.now}>{label}</span>
+      <SoundToggle />
       <ThemeToggle />
     </nav>
   );

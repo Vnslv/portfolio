@@ -1,0 +1,29 @@
+/* Left of the theme toggle in the taskbar (design brief, Taskbar). All children share one grid
+   cell: the invisible label copies set its size, so the button can mount or be pressed without a
+   shift. */
+.slot {
+  margin-left: auto;
+  display: grid;
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+/* On: pressed in, like the current section button. */
+.slot > :global(.button)[aria-pressed='true'] {
+  border-color: var(--edge) var(--hi) var(--hi) var(--edge);
+  box-shadow: inset 1px 1px 0 var(--lo);
+  font-weight: 700;
+}
