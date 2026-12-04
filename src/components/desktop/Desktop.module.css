@@ -102,3 +102,21 @@
   justify-content: center;
   font: 700 14px/1 var(--display);
 }
+
+/* MOTION-03: a shaken window wobbles, in pixel steps, never with reduced motion. Stronger than the
+   page's "no animation" for desktop windows (page.module.css). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-desktop-ready]) section.wobble.wobble {
+    animation: wobble 0.4s steps(4);
+  }
+}
+
+@keyframes wobble {
+  25% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+
+  75% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}

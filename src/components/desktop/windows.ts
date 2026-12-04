@@ -25,7 +25,11 @@ export type WinAction =
   | { type: 'minimize'; id: string }
   | { type: 'maximize'; id: string }
   | { type: 'close'; id: string }
-  | { type: 'move'; id: string; x: number; y: number; view: View };
+  | { type: 'move'; id: string; x: number; y: number; view: View }
+  // Minimizes every window but this one (Tidy windows, or a shake).
+  | { type: 'tidy'; id: string }
+  // Everything closed again, for a restart after shutting down.
+  | { type: 'reset'; id: string };
 
 // Below this width windows open full width, one in front (SITE-04 acceptance 9).
 export const PHONE_MAX = 639;
@@ -83,6 +87,16 @@ export function reduce(state: WinState, action: WinAction): WinState {
         { open: false, minimized: false, maximized: false },
         state.order.filter((o) => o !== action.id),
       );
+    case 'tidy': {
+      const wins: Record<string, Win> = {};
+      for (const [id, w] of Object.entries(state.wins)) {
+        wins[id] = id !== action.id && w.open ? { ...w, minimized: true } : w;
+      }
+      const kept = { ...win, open: true, minimized: false };
+      return { wins: { ...wins, [action.id]: kept }, order: toFront(state.order, action.id) };
+    }
+    case 'reset':
+      return initial(Object.keys(state.wins));
     case 'move': {
       const { view } = action;
       const x = Math.min(Math.max(action.x, KEEP_X - win.w), view.width - KEEP_X);

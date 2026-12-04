@@ -160,10 +160,9 @@ test.describe('SITE-04 desktop windows', () => {
     page,
   }) => {
     await openDesktop(page);
-    await page
-      .getByRole('navigation', { name: 'Taskbar' })
-      .getByRole('link', { name: 'Projects' })
-      .click();
+    // The intro's "See my projects" link; Awards overlaps it, so it is used by keyboard.
+    await page.locator('#welcome a[href="#work"]').focus();
+    await page.keyboard.press('Enter');
     await expect(win(page, 'work')).toBeVisible();
     await expect(win(page, 'work')).toBeFocused();
     await expect(win(page, 'work')).toHaveAttribute('data-front', '');
@@ -196,6 +195,7 @@ test.describe('SITE-04 desktop windows', () => {
       await expect(win(page, i.section)).toBeVisible();
       await expect(control(page, i.section, 'Close')).toBeInViewport();
       await control(page, i.section, 'Maximize').click();
+      await expect(win(page, i.section)).toHaveAttribute('data-max', '');
       await still(page);
       const box = (await win(page, i.section).boundingBox())!;
       expect(box.width).toBe(desktop.width);

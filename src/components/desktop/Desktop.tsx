@@ -1,16 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { deskIcons, stickyNote } from '../../content/desktop';
+import { findSecret } from '../../lib/secrets';
 import { setView } from '../../lib/view';
 import { DeskIcon } from '../Icon';
+import { DeskBar, Goodbye } from './DeskBar';
 import styles from './Desktop.module.css';
 import { PHONE_MAX, front, initial, place, reduce, shown, type View } from './windows';
 
 // ADR 0002, SITE-04: the desktop layer, loaded only in the desktop view. The server-rendered
 // section windows stay in the page in order; this layer shows, hides (with `hidden`), places and
-// stacks them, and adds the icons and the sticky note. It marks the page ready while mounted, and
+// stacks them, and adds the icons, the sticky note and the taskbar (DeskBar). It marks the page ready while mounted, and
 // only then does the desktop layout apply; when it goes, every section is put back as it was.
 
 const WINDOW = 'main > section';
@@ -21,13 +23,18 @@ const CONTROLS = [
   { action: 'close', name: 'Close', mark: '×' },
 ] as const;
 const POP_MS = 400;
+// MOTION-03: a shaken window wobbles for 0.4 s. A shake is 4 turns of at least 12 px within 1.5 s.
+const WOBBLE_MS = 450;
+const SHAKE_TURNS = 4;
+const SHAKE_STEP = 12;
+const SHAKE_WITHIN_MS = 1500;
 // MOTION-01: the Awards window opens just after Intro.exe, well within 2 s.
 const AWARDS_AFTER_MS = 350;
 
 const sectionEl = (id: string) => document.querySelector<HTMLElement>(`${WINDOW}#${id}`);
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const barHeight = () =>
-  document.querySelector('nav[aria-label="Taskbar"]')?.getBoundingClientRect().height ?? 0;
+  document.querySelector('[data-desk-bar]')?.getBoundingClientRect().height ?? 0;
 
 export function Desktop() {
   const [ids] = useState(() =>
@@ -35,6 +42,8 @@ export function Desktop() {
   );
   const [state, dispatch] = useReducer(reduce, ids, initial);
   const [selected, setSelected] = useState<string | null>(null);
+  const [off, setOff] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   // A slot for each window's buttons, right after its title, so they come first in its tab order.
   const [slots] = useState(() =>
     ids.flatMap((id) => {
@@ -99,8 +108,32 @@ export function Desktop() {
     });
   }, []);
 
-  // Ready mark, the opening and the clean-up.
-  useEffect(() => {
+  // SITE-04 acceptance 6, PLAY-02: Tidy windows, or a shake, minimizes all but one window and
+  // finds "Spring cleaning".
+  const tidy = useCallback((keep: string | null) => {
+    if (!keep) return;
+    dispatch({ type: 'tidy', id: keep });
+    findSecret('tidy');
+  }, []);
+
+  // Restart after shutting down: the desktop as on a later load, Intro.exe and then Awards.
+  const restart = () => {
+    setOff(false);
+    dispatch({ type: 'reset', id: 'welcome' });
+    open('welcome', null, true);
+    if (window.innerWidth > PHONE_MAX) open('awards', null);
+    requestAnimationFrame(() => menuButton.current?.focus());
+  };
+
+  // A window's taskbar button: the window in front minimizes; any other comes to the front.
+  const task = (id: string) => {
+    if (front(live.current) === id) dispatch({ type: 'minimize', id });
+    else open(id, {});
+  };
+
+  // Ready mark, the opening and the clean-up. A layout effect: the mark (which hides the page's
+  // taskbar) lands in the same task as the desktop's taskbar, so the two never show together.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const setBar = () => root.style.setProperty('--bar', `${barHeight()}px`);
     setBar();
@@ -135,6 +168,7 @@ export function Desktop() {
         el.hidden = false;
         for (const p of ['--x', '--y', '--w', 'z-index']) el.style.removeProperty(p);
         for (const a of ['data-front', 'data-max', 'data-pop']) el.removeAttribute(a);
+        el.classList.remove(styles.wobble ?? '');
       }
     };
   }, [open, slots]);
@@ -226,7 +260,31 @@ export function Desktop() {
       const dy = event.clientY - at.y;
       let x = at.x;
       let y = at.y;
+      // Shake: count the turns of a quick side-to-side drag.
+      const began = performance.now();
+      let lastX = event.clientX;
+      let way = 0;
+      let run = 0;
+      let turns = 0;
+      let shaken = false;
       const move = (e: PointerEvent) => {
+        const step = e.clientX - lastX;
+        lastX = e.clientX;
+        if (step !== 0) {
+          if (Math.sign(step) === way) run += Math.abs(step);
+          else {
+            if (way !== 0 && run >= SHAKE_STEP) turns += 1;
+            way = Math.sign(step);
+            run = Math.abs(step);
+          }
+        }
+        if (!shaken && turns >= SHAKE_TURNS && performance.now() - began < SHAKE_WITHIN_MS) {
+          shaken = true;
+          tidy(win.id);
+          const wobble = styles.wobble ?? '';
+          win.classList.add(wobble);
+          window.setTimeout(() => win.classList.remove(wobble), WOBBLE_MS);
+        }
         x = e.clientX - dx;
         y = e.clientY - dy;
         win.style.setProperty('--x', `${x}px`);
@@ -251,7 +309,7 @@ export function Desktop() {
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [open, close, desk]);
+  }, [open, close, desk, tidy]);
 
   // A single click selects an icon and a double click opens it; with the keyboard (Enter or
   // Space) and on touch, one activation opens it (design, Desktop view).
@@ -260,8 +318,23 @@ export function Desktop() {
     else setSelected(id);
   };
 
+  const titles = new Map(slots.map((s) => [s.id, s.title]));
+  const inFront = front(state);
+
   return (
     <>
+      <DeskBar
+        tasks={ids
+          .filter((id) => state.wins[id]?.open)
+          .map((id) => ({ id, title: titles.get(id) ?? id, front: id === inFront }))}
+        apps={deskIcons.filter((icon) => ids.includes(icon.section))}
+        menuButton={menuButton}
+        onTask={task}
+        onApp={(id) => open(id, {})}
+        onTidy={() => tidy(front(live.current))}
+        onShutDown={() => setOff(true)}
+      />
+      {off && <Goodbye onRestart={restart} />}
       {slots.map(({ id, title, slot }) =>
         createPortal(
           CONTROLS.map((c) => (

@@ -1,0 +1,170 @@
+/* SITE-04, design brief (Taskbar (desktop)): --face with a 2 px --hi top edge, 42 to 44 px. */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px;
+  background: var(--face);
+  border-top: 2px solid var(--hi);
+}
+
+.bar :global(.button) {
+  min-height: 32px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.start {
+  position: relative;
+}
+
+.vonnos {
+  gap: 6px;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+/* View as page in the badge colors. */
+.page {
+  background: var(--badge);
+  color: var(--badgeText);
+}
+
+.tasks {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.task {
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The window in front: pressed in. */
+.task[aria-pressed='true'] {
+  border-color: var(--edge) var(--hi) var(--hi) var(--edge);
+  box-shadow: inset 1px 1px 0 var(--lo);
+  font-weight: 700;
+}
+
+/* The tray's count and clock sit sunken. */
+.count,
+.clock {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The VonnOS menu: above its button, a strip in the title gradient reading "VonnOS 26", rows of at
+   least 40 px with 20 px icons; the hovered or focused row takes the title colors. */
+.menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  width: 236px;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--hi) var(--edge) var(--edge) var(--hi);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 22%);
+}
+
+.strip {
+  width: 28px;
+  padding: 8px 4px;
+  background: linear-gradient(0deg, var(--title), var(--title2));
+  color: var(--titleText);
+  font: 700 14px var(--display);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.items {
+  flex: 1;
+  display: grid;
+  padding: 4px;
+}
+
+.item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 6px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: inherit;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--title);
+  color: var(--titleText);
+  outline: none;
+}
+
+.blank {
+  width: 20px;
+}
+
+.rule {
+  width: 100%;
+  margin: 3px 0;
+  border: 0;
+  border-top: 1px solid var(--lo);
+}
+
+/* The goodbye screen: black, Pixelify Sans 500 at 22 px in #ffb347, with a Restart button. */
+.off {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  background: #000;
+  color: #ffb347;
+  font: 500 22px/1.5 var(--display);
+  text-align: center;
+}
+
+.off p {
+  margin: 0;
+}
+
+@media (max-width: 639px) {
+  .clock {
+    display: none;
+  }
+}
