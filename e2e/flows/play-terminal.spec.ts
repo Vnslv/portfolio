@@ -27,7 +27,7 @@ test.describe('PLAY-01 terminal, page view', () => {
     await type(page, 'help');
     await expect(log(page)).toContainText('C:\\VONN> help');
     await expect(log(page)).toContainText(
-      'Commands: help, whoami, projects, awards, tools, open <name>, cv, hire, sudo hire vonn, theme, sound, clear',
+      'Commands: help, whoami, projects, awards, tools, open <name>, cv, hire, sudo hire vonn, theme, sound, desktop, page, clear',
     );
     await expect(input(page)).toHaveValue('');
 

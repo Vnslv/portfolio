@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, Pixelify_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { SITE_TITLE } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
+import { viewInitScript } from '@/lib/view';
 import './tokens.css';
 
 const pixelify = Pixelify_Sans({
@@ -35,12 +36,14 @@ const openingScript = `(function(){var d=document.documentElement;try{if(session
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The head scripts set data-theme and data-opening before React hydrates, so the attributes differ on purpose.
+    // The head scripts set data-theme, data-view and data-opening before React hydrates, so the attributes differ on purpose.
     <html lang="en" className={`${pixelify.variable} ${plex.variable}`} suppressHydrationWarning>
       <head>
         {/* A constant string from src/lib/theme.ts, never visitor input. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: openingScript }} />
+        {/* SITE-01, ADR 0002: a constant string from src/lib/view.ts, never visitor input. */}
+        <script dangerouslySetInnerHTML={{ __html: viewInitScript }} />
       </head>
       <body>{children}</body>
     </html>

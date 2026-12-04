@@ -13,6 +13,7 @@ import { findSecret } from '../lib/secrets';
 import { playSound, setSoundEnabled, soundEnabled } from '../lib/sound';
 import { run, type Action, type Line } from '../lib/terminal';
 import { isTheme, resolveTheme, type Theme } from '../lib/theme';
+import { setView } from '../lib/view';
 import { screenConfetti } from './Motion';
 import styles from './Terminal.module.css';
 
@@ -49,6 +50,7 @@ function act(action: Action | undefined) {
   if (action.kind === 'theme') {
     document.querySelector<HTMLButtonElement>('[data-theme-slot] button')?.click();
   }
+  if (action.kind === 'view') setView(action.view);
   if (action.kind === 'sound') {
     const on = !soundEnabled();
     setSoundEnabled(on);

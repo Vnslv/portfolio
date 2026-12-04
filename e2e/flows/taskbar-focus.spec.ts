@@ -64,12 +64,13 @@ function missed(page: Page) {
   );
 }
 
-// Script enables the filter and mounts the sound and theme buttons (PLAY-03, THEME-01); without
-// script none of that happens.
+// Script enables the filter and mounts the sound and theme buttons (PLAY-03, THEME-01), and on
+// the home page the view switch (SITE-01), shown from 1000 px; without script none of that happens.
 async function open(page: Page, path: string, script: boolean) {
   await page.goto(path);
+  const buttons = path === '/' ? 3 : 2;
   await expect(page.getByRole('navigation', { name: 'Taskbar' }).locator('button')).toHaveCount(
-    script ? 2 : 0,
+    script ? buttons : 0,
   );
 }
 

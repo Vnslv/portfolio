@@ -8,6 +8,7 @@ import { findSecret } from '../lib/secrets';
 import { playSound } from '../lib/sound';
 import { LinkItem } from './Links';
 import { Terminal } from './Terminal';
+import { ViewSwitch } from './ViewSwitch';
 import { Window } from './Window';
 import styles from './Intro.module.css';
 
@@ -104,6 +105,7 @@ export function Intro({ profile = content }: { profile?: Profile }) {
               See my projects
             </a>
             <LinkItem label="Resume" icon="doc" url={profile.cvUrl} newTab={false} />
+            <ViewSwitch />
           </div>
           <Terminal />
         </div>

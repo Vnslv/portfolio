@@ -14,9 +14,9 @@ const texts = (a: Answer) => a.lines.map((l) => ('text' in l ? l.text : `[${l.li
 describe('run', () => {
   it('help lists every command of this ticket', () => {
     expect(texts(run('help', light))).toEqual([
-      'Commands: help, whoami, projects, awards, tools, open <name>, cv, hire, sudo hire vonn, theme, sound, clear',
+      'Commands: help, whoami, projects, awards, tools, open <name>, cv, hire, sudo hire vonn, theme, sound, desktop, page, clear',
     ]);
-    expect(COMMANDS).not.toContain('desktop');
+    expect(COMMANDS).toHaveLength(14);
   });
 
   it('whoami is the profile name and intro', () => {
@@ -70,6 +70,14 @@ describe('run', () => {
   });
 
   it('theme switches and names the theme now in force; sound switches and says so', () => {
+    // T06: desktop and page switch the view and name the view now in force (owner wording).
+    expect(run('desktop', light)).toMatchObject({
+      action: { kind: 'view', view: 'desktop' },
+      secrets: ['terminal'],
+    });
+    expect(texts(run('desktop', light))).toEqual(['Desktop view']);
+    expect(run(' PAGE ', light)).toMatchObject({ action: { kind: 'view', view: 'page' } });
+    expect(texts(run('page', light))).toEqual(['Page view']);
     expect(run('theme', light)).toMatchObject({ action: { kind: 'theme' } });
     expect(texts(run('theme', light))).toEqual(['Dark theme']);
     expect(texts(run('theme', { theme: 'dark', sound: false }))).toEqual(['Light theme']);

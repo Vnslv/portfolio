@@ -9,8 +9,8 @@ import { awardsToShow } from './awards';
 import type { SecretId } from './secrets';
 import { SECTIONS } from './site';
 import { toggleLabel, type Theme } from './theme';
+import { viewName, type View } from './view';
 
-// `desktop` and `page` come with the views (T06).
 export const COMMANDS = [
   'help',
   'whoami',
@@ -23,6 +23,8 @@ export const COMMANDS = [
   'sudo hire vonn',
   'theme',
   'sound',
+  'desktop',
+  'page',
   'clear',
 ] as const;
 
@@ -32,6 +34,7 @@ export type Action =
   | { kind: 'open'; id: string; project: boolean }
   | { kind: 'theme' }
   | { kind: 'sound' }
+  | { kind: 'view'; view: View }
   | { kind: 'clear' };
 
 export type Answer = { lines: Line[]; action?: Action; secrets: SecretId[] };
@@ -112,6 +115,9 @@ export function run(input: string, state: TerminalState): Answer {
       return known([text(toggleLabel(state.theme))], { kind: 'theme' });
     case 'sound':
       return known([text(state.sound ? w.soundOff : w.soundOn)], { kind: 'sound' });
+    case 'desktop':
+    case 'page':
+      return known([text(viewName(command))], { kind: 'view', view: command });
     case 'clear':
       return known([], { kind: 'clear' });
     default:

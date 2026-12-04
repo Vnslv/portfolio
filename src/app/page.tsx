@@ -6,6 +6,7 @@ import { Motion } from '@/components/Motion';
 import { Secrets } from '@/components/Secrets';
 import { Taskbar } from '@/components/Taskbar';
 import { Tools } from '@/components/Tools';
+import { DesktopLayer } from '@/components/ViewSwitch';
 import { Work } from '@/components/Work';
 import { awards } from '@/content/awards';
 import { projects } from '@/content/projects';
@@ -33,6 +34,7 @@ export default function Home() {
       <Secrets />
       <Taskbar sections={sections} />
       <Motion />
+      <DesktopLayer />
     </div>
   );
 }

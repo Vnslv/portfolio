@@ -146,8 +146,13 @@ const hiddenText = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('main *')]
       .filter((el) => {
-        // Closed details and the other width's filter are hidden by design, not by motion.
-        if (el.closest('details:not([open]) > :not(summary)') || !el.checkVisibility()) {
+        // Closed details and the other width's filter are hidden by design, not by motion; so are
+        // the view switch's invisible copies of its labels, which only size its slot (SITE-01).
+        if (
+          el.closest('details:not([open]) > :not(summary)') ||
+          el.matches('[data-view-slot] > [aria-hidden="true"]') ||
+          !el.checkVisibility()
+        ) {
           return false;
         }
         const style = getComputedStyle(el);
@@ -506,7 +511,8 @@ test.describe('MOTION-01 the opening', () => {
               (m) =>
                 !m.startsWith('warning: theme:') &&
                 !m.startsWith('warning: sound:') &&
-                !m.startsWith('warning: secrets:'),
+                !m.startsWith('warning: secrets:') &&
+                !m.startsWith('warning: view:'),
             ),
           )
           .toEqual([STORE_WARNING]);
@@ -597,6 +603,14 @@ test.describe('MOTION-03 durations', () => {
         async () => (await ofKind(page, 'hover')).filter((p) => p.target.startsWith('li#')).length,
       )
       .toBeGreaterThan(0);
+    // A Tools piece hops when the pointer reaches it (TOOL-01). Scrolling can slide one under a
+    // still pointer, so it is made to happen here, every time, and is counted below.
+    await page
+      .locator('#tools li')
+      .filter({ has: page.locator('button') })
+      .first()
+      .hover();
+    await expect.poll(async () => (await ofKind(page, 'hop')).length).toBeGreaterThan(0);
 
     await test.step('every kind of motion happened, so the limit below is not empty', async () => {
       expect(await kinds(page)).toEqual([
@@ -605,6 +619,7 @@ test.describe('MOTION-03 durations', () => {
         'caret',
         'confetti',
         'fill',
+        'hop',
         'hover',
         'reveal',
         'row',

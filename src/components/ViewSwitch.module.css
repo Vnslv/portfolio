@@ -1,0 +1,27 @@
+/* All children share one grid cell: the invisible label copies set its size, so the button can
+   mount or change its label without a shift (like the sound toggle). */
+.slot {
+  display: grid;
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* In the taskbar only from 1000 px, where the bar has room (owner, 2026-12-04: at 900 px it is full). */
+.bar {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .bar {
+    display: grid;
+  }
+}
