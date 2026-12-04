@@ -202,3 +202,176 @@ The page is built ahead of time, so sections have no loading state of their own;
 | Links | GitHub, LinkedIn, CV | None | Labeled placeholder until launch | A broken Drive link is Google's page, outside the site |
 | Footer | Copyright line, privacy note | None | None | None |
 | Not found | Retro message window with a link home | None | None | This is the error state for wrong addresses |
+
+---
+
+# Redesign: PRD 0.7.0 (2026-12-04)
+
+Approved design: [2026-12-04-interactive-redesign-design.md](2026-12-04-interactive-redesign-design.md). Requirements: `docs/PRD.md` 0.7.0. The sections above stay the record of version 1.
+
+## Redesign Decisions
+
+### Round 1 (2026-12-04)
+
+- Screens, platforms and tone come from PRD 0.7.0 and the approved design: desktop view at 900 px and wider, page view below; same 90s retro style (owner).
+- Options already on record, not reopened: legal footer yes; wide-screen frames no; pixel parity dropped (owner, 2026-12-01).
+
+### Round 2: structure check (2026-12-04)
+
+- PRD conflict found: WORK-03 "expands in place" against WORK-04 "opens that project's window". Owner chose folders that open project windows on the desktop; WORK-03 amendment proposed for the owner to apply (owner).
+- Phone terminal: a one-line prompt in the intro that grows once the visitor types, so the awards stay near the top (owner).
+- Structure confirmed as wireframed above (owner).
+
+### Round 3: look (2026-12-04)
+
+- Board: [board-redesign.src.html](board-redesign.src.html), published privately. Directions A Sky, B Grape dither, C Phosphor outline (agent recommended B).
+- Owner picked **A, Sky**: today's locked colours and bevels carried onto the desktop. No mixes, no per-screen changes asked (owner).
+
+## Redesign App Flow
+
+```mermaid
+flowchart TD
+  entry([ENTRY: open site]) --> width{Saved view, else width}
+  shared([ENTRY: shared #link]) --> width
+  width -->|900 px or wider| paint[First paint: page layout]
+  width -->|narrower| page[Page view: playground SITE-01]
+  paint -->|desktop layer ready| desk[Desktop: Intro.exe + Awards open SITE-04]
+  paint -->|layer fails| page
+  desk -->|double-click icon, menu, taskbar| win[Section window]
+  desk -->|#project link WORK-04| pwin[Project window]
+  win -->|Work: open folder| pwin
+  desk -->|Terminal icon| term[Terminal PLAY-01]
+  term -->|open name| win
+  term -->|sudo hire vonn| cv([GOAL: CV LINK-02])
+  desk -->|Awards: click trophy AWARD-04| confetti[Trophy hops, confetti]
+  desk -->|Recycle Bin, shake, menu| secret[Secret found toast PLAY-02]
+  desk -->|menu: Shut down| off[Goodbye screen] -->|Restart| desk
+  desk -->|View as page| page
+  page -->|Try the desktop| desk
+  page -->|intro terminal| term
+  page -->|scroll| shelf[Trophy shelf + award list]
+  page -->|scroll| work[Work list WORK-01 to WORK-03]
+  win --> profiles([GOAL: GitHub or LinkedIn LINK-01])
+  win --> cv
+  page --> profiles
+  page --> cv
+```
+
+## Redesign Desktop View (about 1280 px)
+
+On load: Intro.exe readable at once, Awards opens just after. Closed windows stay in the page, hidden.
+
+```text
++--------------------------------------------------------------------------------------------------+
+| (sky: drifting clouds by day, stars by night; each can be popped)                                |
+| [exe]   +-[ Intro.exe ]--------------------------------- _ [] x-+          +-------------------+ |
+| Intro   | +--------+  Vonn Salve                                |          | Hi, I'm Vonn!     | |
+|         | | photo  |  Full-stack developer and project manager  |          | Double-click an   | |
+| [dir]   | +--------+                                            |          | icon... 8 secrets || |
+| Work    | <about text>                                          |          | [View as page]    | |
+|         | [See my work] [Download CV] [GitHub] [LinkedIn]       |          +-------------------+ |
+| [cup]   | In a hurry? [View as page]                            |                                |
+| Awards  +-------------------------------------------------------+                                |
+|           +-[ Trophy cabinet ]-------------------------------- _ [] x-+                          |
+| [box]     |    [cup]          [cup]           [medal]                 |                          |
+| Toolbox   |   Champion       Champion         Top 30                  |                          |
+|           |  =========================================  (shelf)      |                          |
+| [link]    |  Champion, Blockchain Campus Conference 2026 ...          |                          |
+| Links     |  Champion, UMak CCIS Infotechnolympics ...                |                          |
+|           |  Top 30, eGovPH Hackathon 2026 ...                        |                          |
+| [term]    +-----------------------------------------------------------+                          |
+| Terminal                                                                                         |
+| [doc] CV.txt                                                                                     |
+| [bin] Recycle Bin                                                                                |
++--------------------------------------------------------------------------------------------------+
+| [VonnOS] [View as page] [Intro.exe] [Trophy cabinet]           | [cup] 0/8  [spk] [moon] 12:04 | |
++--------------------------------------------------------------------------------------------------+
+```
+
+Work window and a project window:
+
+```text
++-[ C:\Work ]------------------------------------------ _ [] x-+
+| [All] [Software development] [Project management]            |
+| C:\WORK> dir /all_                                           |
+| +----------------------------------------------------------+ |
+| | [dir]      [dir]*     [dir]*     [dir]      [dir]        | |
+| | Alunsina   HeronPay   eHanda     Idiya      UMak Kalinga | |
+| +----------------------------------------------------------+ |
++-[ 5 object(s), double-click a folder ]-----------------------+
+        +-[ Idiya ]--------------------------------------- _ [] x-+
+        | Full-stack development and project management, solo     |
+        | Problem. <owner text>                                   |
+        | What I did. <owner points>                              |
+        | Stack: <owner text>        [Live]                       |
+        +---------------------------------------------------------+
+  (* = award star, links to that award; AWARD-02)
+```
+
+VonnOS menu and the goodbye screen:
+
+```text
++--+--------------------+        +------------------------------------------+
+|V | [exe] Intro.exe    |        |                                          |
+|o | [dir] Work         |        |   Shutting down VonnOS...                |
+|n | [cup] Awards       |        |   Thanks for stopping by.                |
+|n | [box] Toolbox      |        |                [ Restart ]               |
+|O | [lnk] Links        |        |                                          |
+|S | [trm] Terminal     |        +------------------------------------------+
+|  | [doc] CV.txt       |
+|  | [bin] Recycle Bin  |
+|  | Tidy windows       |
+|  | Shut down...       |
++--+--------------------+
+[VonnOS]
+```
+
+## Redesign Page View (about 390 px)
+
+```text
++--------------------------------------+
+| +-[ Intro.exe ]----------------------+|
+| | +------+ Vonn Salve                ||
+| | |photo | Full-stack developer and  ||
+| | +------+ project manager           ||
+| | <about text>                       ||
+| | [Download CV] [Try the desktop]    ||
+| | +--------------------------------+ ||
+| | | Type help and press Enter.     | ||
+| | | C:\VONN> _                     | ||
+| | +--------------------------------+ ||
+| +------------------------------------+|
+| +-[ Awards ]-------------------------+|
+| |  [cup]     [cup]     [medal]       ||
+| |  ============================      ||
+| |  Champion, Blockchain Campus ...   ||
+| |  <all award facts, as today>       ||
+| +------------------------------------+|
+| +-[ Work ]---------------------------+|
+| |  (filter, typed line, cards: as    ||
+| |   today, WORK-01 to WORK-06)       ||
+| +------------------------------------+|
+| +-[ Tools ]--------------------------+|
+| +-[ Links ]--------------------------+|
+|                       +-------------+ |
+|                       | [cup] 2/8 ^ | |
+|                       +-------------+ |
++--------------------------------------+
+| [Menu]  Work           [spk] [moon]  |
++--------------------------------------+
+```
+
+Desktop view on a phone (after "Try the desktop"): icons as a grid at the top, one window in front at full width, the same taskbar.
+
+## Redesign Components And States
+
+| Component | Content | Loading | Empty | Error |
+| --- | --- | --- | --- | --- |
+| Desktop layer | Icons, windows, taskbar, menu | Page layout shows until ready (no spinner) | n/a | Layer fails: stays on the page view |
+| Section window | Same section as the page | n/a | Awards with no award: no Awards icon, no window (AWARD-01) | Failed image shows its text description |
+| Project window | WORK-03 details | n/a | "Coming soon" (WORK-06) | Unknown `#link`: page as normal (WORK-04) |
+| Trophy shelf | One trophy per award | n/a | Hidden with the awards section | n/a |
+| Terminal | Commands from PLAY-01 | n/a | Prompt "Type help and press Enter." | Unknown command line (PLAY-01) |
+| Secrets list and toast | 8 secrets, count | n/a | 0/8, all hidden | Storage blocked: counts for this page load only, as the motion flags do |
+| Sound toggle | On or off | n/a | Off on first visit | Audio blocked by the browser: stays silent, no message |
+| Goodbye screen | Shut-down text, Restart | n/a | n/a | n/a |
