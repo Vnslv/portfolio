@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { awards } from '../../src/content/awards';
-import { deskIcons, deskMenu, shutDown } from '../../src/content/desktop';
+import { DESK_APPS, deskIcons, deskMenu, shutDown } from '../../src/content/desktop';
 import { sectionsFor } from '../../src/lib/awards';
 
 // SITE-04 acceptance 4 (taskbar), 5 (menu, tidy, shut down) and 6 (shake or Tidy windows),
@@ -9,8 +9,11 @@ import { sectionsFor } from '../../src/lib/awards';
 // No saved view: 1280 px opens the desktop view (SITE-01).
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const ids = sectionsFor(awards).map((s) => s.id);
-const apps = deskIcons.filter((i) => ids.includes(i.section)).map((i) => i.label);
+const ids: readonly string[] = sectionsFor(awards).map((s) => s.id);
+// The menu opens every app (SITE-04 acceptance 5): the sections' icons, then the desktop's apps.
+const apps = deskIcons
+  .filter((i) => ids.includes(i.id) || (DESK_APPS as readonly string[]).includes(i.id))
+  .map((i) => i.label);
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Taskbar' });
 const menuButton = (page: Page) => bar(page).getByRole('button', { name: deskMenu.button });
 const menu = (page: Page) => page.getByRole('menu', { name: deskMenu.button });

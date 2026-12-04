@@ -1,7 +1,7 @@
 ﻿import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { awards } from '../../src/content/awards';
-import { deskIcons, stickyNote } from '../../src/content/desktop';
+import { DESK_APPS, deskIcons, stickyNote } from '../../src/content/desktop';
 import { sectionsFor } from '../../src/lib/awards';
 
 // SITE-04 (icons, windows, sticky note, phone), MOTION-01 (the opening in the desktop view) and
@@ -10,7 +10,7 @@ import { sectionsFor } from '../../src/lib/awards';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const desktop = { width: 1280, height: 800 };
-const ids = sectionsFor(awards).map((s) => s.id);
+const ids: readonly string[] = sectionsFor(awards).map((s) => s.id);
 const win = (page: Page, id: string) => page.locator(`main > section#${id}`);
 const icon = (page: Page, label: string) =>
   page
@@ -94,7 +94,10 @@ test.describe('SITE-04 desktop windows', () => {
       .getByRole('button')
       .allInnerTexts();
     expect(labels.map((l) => l.trim())).toEqual(
-      deskIcons.filter((i) => ids.includes(i.section)).map((i) => i.label),
+      // SITE-04 acceptance 1: the sections' icons (Awards only with awards), then the apps.
+      deskIcons
+        .filter((i) => ids.includes(i.id) || (DESK_APPS as readonly string[]).includes(i.id))
+        .map((i) => i.label),
     );
     await icon(page, 'Work').dblclick();
     await expect(win(page, 'work')).toBeVisible();
@@ -189,17 +192,17 @@ test.describe('SITE-04 desktop windows', () => {
     expect(Math.round(after.y - before.y)).toBe(60);
     // Without dragging: every window opens from its icon with its title bar and buttons on
     // screen, and Maximize fills the desk.
-    for (const i of deskIcons.filter((d) => ids.includes(d.section))) {
+    for (const i of deskIcons.filter((d) => ids.includes(d.id))) {
       await icon(page, i.label).focus();
       await page.keyboard.press('Enter');
-      await expect(win(page, i.section)).toBeVisible();
-      await expect(control(page, i.section, 'Close')).toBeInViewport();
-      await control(page, i.section, 'Maximize').click();
-      await expect(win(page, i.section)).toHaveAttribute('data-max', '');
+      await expect(win(page, i.id)).toBeVisible();
+      await expect(control(page, i.id, 'Close')).toBeInViewport();
+      await control(page, i.id, 'Maximize').click();
+      await expect(win(page, i.id)).toHaveAttribute('data-max', '');
       await still(page);
-      const box = (await win(page, i.section).boundingBox())!;
+      const box = (await win(page, i.id).boundingBox())!;
       expect(box.width).toBe(desktop.width);
-      await control(page, i.section, 'Maximize').click();
+      await control(page, i.id, 'Maximize').click();
     }
   });
 

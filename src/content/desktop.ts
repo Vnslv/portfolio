@@ -1,16 +1,39 @@
-// SITE-04: the desktop's icon labels and the sticky note, in the PRD's words. Terminal, CV.txt and
-// Recycle Bin join the icons in T09.
+// SITE-04: the desktop's icon labels and the sticky note, in the PRD's words. Each icon opens a
+// section's window, or one of the desktop's own apps.
 import type { SectionId } from '../lib/site';
 
 import type { DeskIconName } from '../components/Icon';
 
-export const deskIcons: readonly { section: SectionId; label: string; icon: DeskIconName }[] = [
-  { section: 'welcome', label: 'Intro.exe', icon: 'exe' },
-  { section: 'work', label: 'Work', icon: 'folder' },
-  { section: 'awards', label: 'Awards', icon: 'trophy' },
-  { section: 'tools', label: 'Toolbox', icon: 'toolbox' },
-  { section: 'links', label: 'Links', icon: 'link' },
+export type DeskAppId = 'terminal' | 'cv' | 'recycle';
+
+export const deskIcons: readonly {
+  id: SectionId | DeskAppId;
+  label: string;
+  icon: DeskIconName;
+}[] = [
+  { id: 'welcome', label: 'Intro.exe', icon: 'exe' },
+  { id: 'work', label: 'Work', icon: 'folder' },
+  { id: 'awards', label: 'Awards', icon: 'trophy' },
+  { id: 'tools', label: 'Toolbox', icon: 'toolbox' },
+  { id: 'links', label: 'Links', icon: 'link' },
+  { id: 'terminal', label: 'Terminal', icon: 'term' },
+  { id: 'cv', label: 'CV.txt', icon: 'doc' },
+  { id: 'recycle', label: 'Recycle Bin', icon: 'bin' },
 ];
+
+// The desktop's own apps, which have no section on the page (SITE-04 acceptance 1).
+export const DESK_APPS: readonly DeskAppId[] = ['terminal', 'cv', 'recycle'];
+
+// CV.txt (SITE-04 acceptance 8): its title; the summary is the profile's own text, and the link is
+// the terminal's CV link (LINK-02).
+export const cvTxt = { title: 'CV.txt' } as const;
+
+// The Recycle Bin (PLAY-04), in the PRD's words.
+export const recycleBin = {
+  title: 'Recycle Bin',
+  files: ['old_bugs.js', 'sleep_schedule.txt', 'logo_v7_final_FINAL.png', 'tabs_vs_spaces.md'],
+  restore: (file: string) => `Can't restore ${file}: Vonn already fixed it.`,
+} as const;
 
 export const stickyNote = {
   hello: "Hi, I'm Vonn!",

@@ -108,8 +108,20 @@ export function reduce(state: WinState, action: WinAction): WinState {
 
 // Where a window opens (design brief, Windows): Intro.exe at the left after the icons, the trophy
 // cabinet below and to its right, overlapping; the others cascade. Every window fits across.
-const WIDTH: Record<string, number> = { welcome: 560, awards: 560, work: 640, tools: 600 };
-const AT: Record<string, [number, number]> = { welcome: [120, 16], awards: [240, 300] };
+const WIDTH: Record<string, number> = {
+  welcome: 560,
+  awards: 560,
+  work: 640,
+  tools: 600,
+  terminal: 520,
+  recycle: 340,
+};
+const AT: Record<string, [number, number]> = {
+  welcome: [120, 16],
+  awards: [240, 300],
+  terminal: [160, 24],
+  recycle: [560, 300],
+};
 
 export function place(id: string, index: number, view: View): Pick<Win, 'x' | 'y' | 'w'> {
   if (view.width <= PHONE_MAX) return { x: 0, y: view.top ?? 0, w: view.width };

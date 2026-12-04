@@ -132,12 +132,12 @@ export function DeskBar({
             <div ref={list} className={styles.items} role="none">
               {apps.map((app) => (
                 <MenuItem
-                  key={app.section}
+                  key={app.id}
                   label={app.label}
                   icon={app.icon}
                   onSelect={() => {
                     close(false);
-                    onApp(app.section);
+                    onApp(app.id);
                   }}
                 />
               ))}

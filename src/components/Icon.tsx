@@ -97,7 +97,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 }
 
 // The desktop's original 12 by 12 icons (design brief, Desktop). k edge, w paper, T and t the
-// title colors, G and g the metal.
+// title colors, G and g the metal, b and m the terminal's screen and text, l and S the greys.
 const DESK = {
   exe: [
     'kkkkkkkkkkkk',
@@ -156,9 +156,55 @@ const DESK = {
     '.kTTTk......',
     '..kkk.......',
   ],
+  term: [
+    'kkkkkkkkkkkk',
+    'kTTTTTTTTTTk',
+    'kkkkkkkkkkkk',
+    'kbbbbbbbbbbk',
+    'kbmbbbbbbbbk',
+    'kbbmbbbbbbbk',
+    'kbmbbbbbbbbk',
+    'kbbbbmmmbbbk',
+    'kbbbbbbbbbbk',
+    'kkkkkkkkkkkk',
+    '............',
+    '............',
+  ],
+  doc: [
+    '..kkkkkkk...',
+    '..kwwwwwkk..',
+    '..kwlllwwkk.',
+    '..kwwwwwwwk.',
+    '..kwllllwwk.',
+    '..kwwwwwwwk.',
+    '..kwllllwwk.',
+    '..kwwwwwwwk.',
+    '..kwlllwwwk.',
+    '..kwwwwwwwk.',
+    '..kkkkkkkkk.',
+    '............',
+  ],
+  bin: [
+    '....kkkk....',
+    'kkkkkkkkkkkk',
+    'kSSSSSSSSSSk',
+    'kkkkkkkkkkkk',
+    '.kSlSlSlSlk.',
+    '.kSlSlSlSlk.',
+    '.kSlSlSlSlk.',
+    '.kSlSlSlSlk.',
+    '.kSlSlSlSlk.',
+    '.kSlSlSlSlk.',
+    '..kkkkkkkk..',
+    '............',
+  ],
 } as const;
 
 const DESK_INK: Record<string, string> = {
+  b: 'var(--term)',
+  m: 'var(--termText)',
+  l: 'var(--lo)',
+  S: 'var(--face)',
   k: 'var(--edge)',
   w: 'var(--field)',
   T: 'var(--title)',

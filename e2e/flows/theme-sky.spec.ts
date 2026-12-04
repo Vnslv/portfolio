@@ -83,9 +83,9 @@ const desktop = { width: 1280, height: 800 };
 const SMALL = '/images/profile-small.webp';
 const ALT = 'Vonn Salve wearing glasses and a tan polo shirt, looking down';
 
-// The cap on all of the page's CSS, compressed: 10 KB through plan 02 (owner, 2026-12-04). In
-// plan 01 it was the CSS before the sky ticket (3922 bytes) plus the sky's 3 KB.
-const CSS_CAP = 10 * 1024;
+// The cap on all of the page's CSS, compressed: 12 KB through plan 02 (owner, 2026-12-05; 10 KB
+// from 2026-12-04). In plan 01 it was the CSS before the sky ticket (3922 bytes) plus the sky's 3 KB.
+const CSS_CAP = 12 * 1024;
 
 const toggle = (page: Page) => page.getByRole('button', { name: /^(Dark|Light) theme$/ });
 
