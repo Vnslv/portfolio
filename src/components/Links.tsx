@@ -1,3 +1,4 @@
+import { privacy } from '../content/privacy';
 import { profile as content } from '../content/profile';
 import type { Profile } from '../content/types';
 import { Icon, type IconName } from './Icon';
@@ -46,6 +47,13 @@ export function Links({ profile = content }: { profile?: Profile }) {
         <LinkItem label="LinkedIn" icon="link" url={profile.linkedin} newTab />
         <LinkItem label="Resume" icon="doc" url={profile.cvUrl} newTab={false} />
       </div>
+      {/* PRIV-01: a native disclosure, so it opens without script; the owner's wording. */}
+      <details className={styles.privacy}>
+        <summary>{privacy.summary}</summary>
+        {privacy.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </details>
     </Window>
   );
 }

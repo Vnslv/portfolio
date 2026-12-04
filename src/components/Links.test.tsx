@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Profile } from '../content/types';
 import { Intro } from './Intro';
 import { Links } from './Links';
+import { privacy } from '../content/privacy';
 
 // Fixtures, only for this test. The real content is in src/content/profile.ts.
 const full: Profile = {
@@ -171,5 +172,22 @@ describe('the owner content (LINK-01, LINK-02)', () => {
     expect(html).toContain(
       'href="https://drive.google.com/uc?export=download&amp;id=1Ocqt2HoIjLeVMKR24qlCmPaDSc8vUUyj"',
     );
+  });
+});
+
+// PRIV-01: the privacy note closes the Links window, after the link row, as a native disclosure
+// that opens without script. Its wording is the owner's, in src/content/privacy.ts.
+describe('Links privacy note (PRIV-01)', () => {
+  const html = renderToStaticMarkup(<Links profile={full} />);
+
+  it('is a disclosure named Privacy, after the link row', () => {
+    expect(html).toMatch(/<details[^>]*><summary[^>]*>Privacy<\/summary>/);
+    expect(html.indexOf('<details')).toBeGreaterThan(html.indexOf('Download Resume'));
+  });
+
+  it('holds each approved paragraph', () => {
+    for (const paragraph of privacy.paragraphs) {
+      expect(html).toContain(`<p>${paragraph.replaceAll("'", '&#x27;')}</p>`);
+    }
   });
 });
