@@ -21,3 +21,22 @@
 .placeholder svg {
   flex: none;
 }
+
+/* PRIV-01: the privacy note under the links, in the window's own text (design brief tokens). */
+.privacy {
+  margin-top: 14px;
+  color: var(--text);
+}
+
+.privacy summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.privacy p {
+  margin: 8px 0 0;
+  max-width: 64ch;
+}
