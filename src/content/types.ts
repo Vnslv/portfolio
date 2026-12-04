@@ -62,6 +62,23 @@ export type ToolBoard = {
   groups: readonly { name: string; tools: readonly Tool[] }[];
 };
 
+// A secret (PLAY-02). `night` is its name in the dark theme, where one differs; `desktop` marks a
+// secret found only in the desktop view.
+export type Secret = { id: string; name: string; night?: string; desktop?: true };
+
+// The secrets' wording (PLAY-02; the hidden and hint labels, owner, 2026-12-04).
+export type SecretsWording = {
+  tracker: string;
+  title: string;
+  hidden: string;
+  hiddenLabel: string;
+  desktopHint: string;
+  reset: string;
+  close: string;
+  final: string;
+  finalLink: string;
+};
+
 export type Profile = {
   name: string;
   intro: string;

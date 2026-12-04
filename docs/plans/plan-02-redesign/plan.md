@@ -21,6 +21,14 @@
 - Taskbar tests updated for the sound toggle and the owner's Menu change (builder, test-only files for the taskbar): `taskbar-focus.spec.ts` waits for two script-mounted buttons; `site-shell.spec.ts` finds the theme button by name, expects Sound in the bar and no Menu from 640 px, measures free room before the toggles, and accepts the ellipsis on the section name only; `motion.spec.ts` leaves the sound toggle's own storage warning out of motion's warnings, as it already did for the theme.
 - Below 640 px the section name's side padding is 4 px instead of 10 px so the bar fits at 320 px (builder).
 
+### Round 3 (2026-12-04, during T02)
+
+- Secrets list wording: an unfound secret reads `???` (screen readers hear "Hidden secret"); the two desktop secrets, while unfound, read `??? · hidden in the desktop view` (owner). In `src/content/secrets.ts`.
+- The six new design-brief tokens go into `src/app/tokens.css` in T02, outside its file list, so later tickets share them (owner). The two-value tokens are `--plank`/`--plank2` and `--gold`/`--gold2` (builder).
+- The page's compressed CSS cap is 10 KB through plan 02, up from 6,994 bytes in plan 01; Lighthouse CI stays the NFR-01 gate (owner). `motion.spec.ts` and `theme-sky.spec.ts` use it.
+- Builder calls: later triggers find a secret with `findSecret(id)` (`src/lib/secrets.ts`), which dispatches the `vonn:secret` event the E2E flow also uses; a secret's toast goes after 4 s, the final one (with its link) stays until closed; the final message and CV link also stay in the list; the Secrets component sits before the taskbar so the theme toggle stays last.
+- Test-only changes outside the file list: `motion.spec.ts` leaves the secrets' storage warning out of motion's warnings; `quality-gate.spec.ts` waits for the role filter to be enabled before focusing it (a race the extra component exposed).
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

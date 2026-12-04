@@ -12,9 +12,9 @@ const SIZES = [{ width: 320, height: 568 }, phone, desktop];
 const NAMES = ['alunsina', 'heronpay', 'ehanda', 'idiya', 'umak-kalinga'];
 const SOFTWARE = 'Software development';
 const MANAGEMENT = 'Project management';
-// The cap on all of the page's CSS that theme-sky.spec.ts already sets (3922 + 3072 bytes), and
-// the lead's cap on the inline script before the first paint.
-const CSS_CAP = 6994;
+// The cap on all of the page's CSS, compressed: 10 KB through plan 02 (owner, 2026-12-04; it was
+// 3922 + 3072 bytes in plan 01), and the lead's cap on the inline script before the first paint.
+const CSS_CAP = 10 * 1024;
 const SCRIPT_CAP = 400;
 
 const idle = (page: Page, ms: number) =>
@@ -495,12 +495,15 @@ test.describe('MOTION-01 the opening', () => {
         await expect.poll(async () => (await ofKind(page, 'window')).length).toBe(opened);
         await page.locator('#awards li').first().scrollIntoViewIfNeeded();
         await expect.poll(async () => (await ofKind(page, 'confetti')).length).toBeGreaterThan(0);
-        // The theme's and the sound toggle's (PLAY-03) own warnings are not motion's; motion adds
-        // its one and no error.
+        // The theme's, the sound toggle's (PLAY-03) and the secrets' (PLAY-02) own warnings are
+        // not motion's; motion adds its one and no error.
         await expect
           .poll(() =>
             said.filter(
-              (m) => !m.startsWith('warning: theme:') && !m.startsWith('warning: sound:'),
+              (m) =>
+                !m.startsWith('warning: theme:') &&
+                !m.startsWith('warning: sound:') &&
+                !m.startsWith('warning: secrets:'),
             ),
           )
           .toEqual([STORE_WARNING]);

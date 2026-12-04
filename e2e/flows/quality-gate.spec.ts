@@ -143,6 +143,8 @@ test.describe('NFR-04, ticket Tests First 2: role filter arrow keys', () => {
     const radios = page.locator('#work input[type="radio"]');
     const count = await radios.count();
     expect(count).toBeGreaterThan(1);
+    // Script enables the filter; until then the radios are disabled and cannot take focus.
+    await expect(radios.first()).toBeEnabled();
     await page.locator('#work input[type="radio"]:checked').focus();
     await page.keyboard.press('Home');
     for (let i = 0; i < count - 1; i++) {
