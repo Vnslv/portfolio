@@ -22,5 +22,5 @@ Owner picked this approach on 2026-12-04 ([design](../design/2026-12-04-interact
 ## Consequences
 
 - Easier: content, `#links`, no-JavaScript reading and existing tests carry over; phones never download the desktop code.
-- Harder: each section must look right as a page block and as a floating window; the switch from page layout to desktop happens once after load and must stay within the 2 s opening (MOTION-01); E2E, axe and Lighthouse must cover both views.
+- Harder: each section must look right as a page block and as a floating window; the desktop layout appears once after load, within the 2 s opening (MOTION-01); E2E, axe and Lighthouse must cover both views.
 - Revisit if the desktop chunk cannot meet the desktop budget in NFR-01, or if a requirement needs content that exists only in the desktop view.
