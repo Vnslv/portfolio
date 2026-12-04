@@ -163,8 +163,33 @@
   margin: 0;
 }
 
+/* The tray (secrets, sound, theme, clock) sits in the bar's one row from 640 px. Below that the
+   bar takes two rows, the tray on the second, so every control and the clock stay on screen
+   (owner, plan Round 12; SITE-04 acceptance 4 and 9). The desktop measures the bar's height. */
+.tray {
+  display: contents;
+}
+
 @media (max-width: 639px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  /* Narrower sides, so the tray's row fits at 320 px. */
+  .bar :global(.button) {
+    padding-inline: 8px;
+  }
+
+  .count,
   .clock {
-    display: none;
+    padding-inline: 6px;
+  }
+
+  .tray {
+    display: flex;
+    flex-basis: 100%;
+    gap: 5px;
+    align-items: center;
+    justify-content: flex-end;
   }
 }

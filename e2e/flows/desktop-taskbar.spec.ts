@@ -78,6 +78,34 @@ test.describe('SITE-04 desktop taskbar and menu', () => {
     await expect(bar(page).getByRole('link', { name: 'Projects' })).toBeVisible();
   });
 
+  for (const width of [320, 390]) {
+    test(`on a phone, ${width} px, with the desktop view chosen: every control and the clock fit the screen`, async ({
+      page,
+    }) => {
+      // SITE-04 acceptance 4 and 9 and NFR-04: the desktop view on a phone, on request, keeps every
+      // taskbar control reachable; below 640 px the bar takes two rows (owner, plan Round 12).
+      await page.addInitScript(() => localStorage.setItem('view', 'desktop'));
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      await expect(page.locator('html[data-desktop-ready]')).toHaveCount(1, { timeout: 10_000 });
+      await expect(win(page, 'welcome')).toBeVisible();
+      const items = bar(page).locator('button, [data-tray-count], time');
+      await expect(bar(page).locator('time')).toBeVisible();
+      await expect(bar(page).getByRole('button', { name: /^Sound o(n|ff)$/ })).toBeVisible();
+      await expect(bar(page).getByRole('button', { name: /theme$/ })).toBeVisible();
+      for (const el of await items.all()) {
+        const box = (await el.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      // A window's button keeps room for its name.
+      expect((await task(page, 'Welcome').boundingBox())!.width).toBeGreaterThanOrEqual(60);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+  }
+
   test('the menu opens every app and works with arrows, Enter and Escape; focus comes back', async ({
     page,
   }) => {
