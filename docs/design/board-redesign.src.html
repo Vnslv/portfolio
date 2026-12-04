@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VonnOS Look Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* VOICE occasion: a playful personal site, judged by the owner
+   IDEA a 90s computer you can use: VonnOS, the same structure in three characters
+   PICTURE the screens themselves, in exact-width frames (1280, 768, 390)
+   COLOUR A sky (locked tokens), B grape dither, C phosphor outline
+   TYPE Pixelify Sans titles, IBM Plex Sans text, IBM Plex Mono for terminals (C uses it for titles)
+   LAYOUT bench on top, one frame below; phone frame beside its notes on wide screens */
+:root{color-scheme:light;--bg:#eef1f6;--ink:#141c2b;--mut:#4a5468;--rule:#c5ccd8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1220;--ink:#eef2ff;--mut:#aeb8d2;--rule:#2c3350}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl{margin:0;padding:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px dashed currentColor;outline-offset:2px}
+.bench{padding:20px max(16px,4vw) 14px;display:grid;gap:12px;border-bottom:1px solid var(--rule)}
+.bench h1{font:700 clamp(28px,4vw,40px)/1.05 "Pixelify Sans",sans-serif}
+.bench p{color:var(--mut);max-width:72ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.seg button{background:none;border:0;padding:8px 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.lbl{font-size:14px;color:var(--mut);margin-right:2px}
+main{padding:16px max(16px,4vw) 48px;display:grid;gap:16px}
+.note{color:var(--mut);font-size:15px;max-width:80ch}
+.note b{color:var(--ink)}
+.holder{position:relative;overflow:hidden;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--rule)}
+.frame{position:absolute;left:0;top:0;transform-origin:0 0}
+.two{display:grid;gap:20px;align-items:start}
+@media(min-width:980px){.two{grid-template-columns:auto minmax(0,1fr)}}
+.phonewrap{display:flex;flex-wrap:wrap;gap:20px}
+.cap{font-size:14px;color:var(--mut);margin-top:6px}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.fbox{border:2px solid var(--ink);background:none;padding:12px;text-align:left;cursor:pointer;display:grid;gap:4px;min-height:96px}
+.fbox:hover{background:var(--ink);color:var(--bg)}
+.fbox b{font:700 17px "Pixelify Sans",sans-serif}
+.fbox span{font-size:14px;opacity:.85}
+.tok{overflow-x:auto}
+.tok table{border-collapse:collapse;font-size:14px;min-width:520px}
+.tok th,.tok td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left}
+.sw{display:inline-block;width:18px;height:18px;border:1px solid var(--ink);vertical-align:-4px;margin-right:6px}
+.states{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+
+/* ===== the mock OS, driven by direction tokens ===== */
+.os{--disp:"Pixelify Sans","IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono","Courier New",monospace;position:relative;width:100%;height:100%;overflow:hidden;color:var(--text);font:15px/1.45 "IBM Plex Sans",Arial,sans-serif;background:linear-gradient(var(--desk),var(--desk2))}
+.dA{--desk:#8fb8ee;--desk2:#c9dcf7;--face:#d6dfec;--field:#fafcff;--text:#141c2b;--muted:#3d4a61;--hi:#fff;--lo:#7f8ea8;--edge:#1c2a44;--title:#1c4587;--title2:#2b69b0;--tt:#fff;--link:#1c4587;--acc:#b7f0d0;--accT:#08351f;--term:#0e1424;--termT:#b7f0d0}
+[data-theme=dark] .dA{--desk:#0c1030;--desk2:#1b1440;--face:#222a47;--field:#161c33;--text:#eef2ff;--muted:#b9c3de;--hi:#4a5680;--lo:#6c7aa8;--edge:#060917;--title:#26337d;--title2:#3b4ba3;--link:#b9c9ff;--acc:#7fe0b0}
+.dB{--desk:#6b4f8f;--desk2:#5a4180;--face:#e4deec;--field:#fdfcff;--text:#1d1826;--muted:#4a4358;--hi:#fff;--lo:#8a8299;--edge:#241c33;--title:#5a2a8b;--title2:#a43a86;--tt:#fff;--link:#5a2a8b;--acc:#ffd84a;--accT:#2b2100;--term:#1b1028;--termT:#ffd84a}
+[data-theme=dark] .dB{--desk:#1d1630;--desk2:#2a1f45;--face:#322b42;--field:#221c30;--text:#f3effa;--muted:#c5bcd6;--hi:#5f5578;--lo:#7d7199;--edge:#0a0712;--title:#5a3596;--title2:#86387f;--link:#e0c8ff;--acc:#ffd84a}
+.dC{--desk:#d7e2cc;--desk2:#d7e2cc;--face:#fbfbf3;--field:#fff;--text:#10201a;--muted:#3e5248;--hi:#10201a;--lo:#10201a;--edge:#10201a;--title:#10201a;--title2:#10201a;--tt:#c8ff6b;--link:#0d6b35;--acc:#c8ff6b;--accT:#10201a;--term:#10201a;--termT:#c8ff6b}
+[data-theme=dark] .dC{--desk:#07130d;--desk2:#07130d;--face:#0e1f17;--field:#0a1811;--text:#d8ffe4;--muted:#9cc9ad;--hi:#5dff9a;--lo:#5dff9a;--edge:#5dff9a;--title:#5dff9a;--title2:#5dff9a;--tt:#07130d;--link:#8dffb8;--acc:#5dff9a;--accT:#07130d;--term:#000;--termT:#5dff9a}
+.dB{background:var(--desk) linear-gradient(45deg,var(--desk2) 25%,transparent 25% 75%,var(--desk2) 75%) 0 0/8px 8px,linear-gradient(45deg,var(--desk2) 25%,transparent 25% 75%,var(--desk2) 75%) 4px 4px/8px 8px}
+.dC{background:var(--desk);background-image:linear-gradient(color-mix(in srgb,var(--edge) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--edge) 10%,transparent) 1px,transparent 1px);background-size:16px 16px}
+.dC{--disp:"IBM Plex Mono",monospace}
+.cl{position:absolute;width:56px;height:14px;background:#fff}
+.cl::before{content:"";position:absolute;left:10px;top:-8px;width:24px;height:8px;background:#fff}
+[data-theme=dark] .cl{width:6px;height:6px;background:#cdb4ff}[data-theme=dark] .cl::before{display:none}
+.dB .cl{background:#ffd84a;width:6px;height:6px}.dB .cl::before{display:none}
+.dC .cl{display:none}
+.win{position:absolute;background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);box-shadow:inset -1px -1px 0 var(--lo),6px 6px 0 rgba(0,0,0,.22);display:flex;flex-direction:column}
+.dB .win{box-shadow:inset -1px -1px 0 var(--lo),8px 8px 0 var(--edge)}
+.dC .win{border:2px solid var(--edge);box-shadow:5px 5px 0 var(--edge)}
+.tl{margin:3px 3px 0;padding:3px 4px 3px 8px;min-height:30px;background:linear-gradient(90deg,var(--title),var(--title2));color:var(--tt);font:700 15px/1.3 var(--disp);display:flex;align-items:center;gap:6px}
+.dC .tl{margin:0;border-bottom:2px solid var(--edge)}
+.tl .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl i{font-style:normal;width:22px;height:20px;display:grid;place-items:center;background:var(--face);color:var(--text);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);font:700 12px/1 sans-serif}
+.dC .tl i{border:1px solid var(--tt);background:transparent;color:var(--tt)}
+.wb{padding:12px;display:grid;gap:10px;align-content:start;overflow:hidden}
+.st{margin:0 3px 3px;padding:2px 8px;border-top:1px solid var(--lo);font-size:12px;color:var(--muted)}
+.sunk{background:var(--field);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.dC .sunk{border:2px solid var(--edge)}
+.bt{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;min-height:34px;background:var(--face);color:var(--text);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);box-shadow:inset -1px -1px 0 var(--lo);font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.dC .bt{border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge)}
+.bt.on{background:var(--title);color:var(--tt)}
+.bt.acc{background:var(--acc);color:var(--accT);font-weight:700}
+.icons{position:absolute;left:12px;top:12px;display:grid;gap:4px}
+.ic{width:86px;background:none;border:1px solid transparent;padding:5px 2px;display:grid;justify-items:center;gap:3px;color:#fff;font-size:12px;line-height:1.2;text-align:center;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;cursor:pointer}
+.dC .ic{color:var(--text);text-shadow:none;font-family:var(--mono)}
+.dC .ic span{background:var(--face);padding:0 3px;border:1px solid var(--edge)}
+.ic svg{width:38px;height:38px}
+.ic.sel{background:rgba(28,69,135,.5);border:1px dotted #fff}
+.sticky{position:absolute;right:16px;top:16px;width:220px;background:#fff6a8;color:#3a2f00;border:2px solid #3a2f00;padding:10px 12px;font-size:13px;line-height:1.35;transform:rotate(1.5deg);box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+.dC .sticky{background:var(--acc);color:var(--accT);transform:none;border-color:var(--edge)}
+.sticky b{font-family:var(--disp)}
+.bar{position:absolute;inset:auto 0 0 0;height:42px;background:var(--face);border-top:2px solid var(--hi);display:flex;gap:5px;align-items:center;padding:4px}
+.dC .bar{border-top:2px solid var(--edge)}
+.bar .bt{min-height:32px;font-size:13px}
+.bar .tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+.tray{display:flex;gap:8px;align-items:center;padding:3px 8px;font-size:12px;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.dC .tray{border:1px solid var(--edge)}
+.tray svg{width:16px;height:16px}
+.who{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center}
+.who img,.ph{width:88px;height:88px;object-fit:cover;border:2px solid var(--edge);background:var(--field)}
+.nm{font:700 34px/1.05 var(--disp)}
+.dC .nm{letter-spacing:-.02em}
+.lead{font-weight:700}
+.ab{font-size:13px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:6px 6px 0}
+.tro{display:grid;justify-items:center;gap:2px;font-size:12px;text-align:center;line-height:1.2}
+.tro svg{width:54px;height:54px}
+.tro b{font:700 14px var(--disp)}
+.tro.hi b{background:var(--acc);color:var(--accT);padding:0 5px}
+.plank{height:12px;background:repeating-linear-gradient(90deg,#8a5a2b 0 22px,#7a4e24 22px 24px);border-top:3px solid #b47a3e;border-bottom:3px solid #4d2f13}
+.dC .plank{background:var(--edge);border:0;height:6px}
+.awl{list-style:none;display:grid;gap:5px;font-size:13px}
+.awl li{padding:6px 8px}
+.awl b{display:block}
+.files{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}
+.fi{display:grid;justify-items:center;gap:3px;font-size:12px;text-align:center;padding:4px 2px;position:relative;cursor:pointer;background:none;border:1px solid transparent}
+.fi svg{width:38px;height:38px}
+.fi .star{position:absolute;right:12px;top:0;width:16px;height:16px}
+.fi.sel{background:var(--title);color:var(--tt)}
+.tline{font:700 13px/1.5 var(--mono);background:var(--term);color:var(--termT);padding:4px 8px}
+.term{background:var(--term);color:var(--termT);font:600 13px/1.55 var(--mono);padding:8px 10px;white-space:pre-wrap;border:2px solid var(--edge)}
+.term .e{color:#fff}.dC .term .e{color:var(--termT);opacity:.75}
+.term a{color:#ffd84a}
+.proj{display:grid;gap:6px;font-size:13px}
+.proj ul{padding-left:18px}
+.tag{display:inline-block;background:var(--acc);color:var(--accT);font-weight:700;font-size:12px;padding:0 6px}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;padding:8px 12px;background:var(--term);color:#fff;border:2px solid var(--termT);box-shadow:4px 4px 0 rgba(0,0,0,.4);font-size:13px;min-width:280px}
+.toast svg{width:30px;height:30px;grid-row:span 2}
+.toast b{font:700 14px var(--disp);color:var(--termT)}
+.toast small{grid-row:span 2;font:700 13px var(--mono);color:#ffd84a}
+.menu{position:absolute;left:4px;bottom:44px;width:230px;display:flex;background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi)}
+.dC .menu{border:2px solid var(--edge)}
+.menu .side{width:28px;background:linear-gradient(0deg,var(--title),var(--title2));color:var(--tt);writing-mode:vertical-rl;transform:rotate(180deg);font:700 14px var(--disp);padding:8px 4px}
+.menu ul{list-style:none;flex:1;padding:4px;font-size:13px}
+.menu li{display:flex;gap:8px;align-items:center;padding:5px 6px}
+.menu li svg{width:20px;height:20px}
+.menu li.on{background:var(--title);color:var(--tt)}
+.menu hr{border:0;border-top:1px solid var(--lo);margin:3px 0}
+.off{position:absolute;inset:0;background:#000;color:#ffb347;display:grid;place-items:center;text-align:center;font:500 22px/1.5 var(--disp)}
+.dC .off{color:#5dff9a}
+.pg{position:absolute;inset:0 0 44px 0;overflow:auto;padding:10px;display:grid;gap:12px;align-content:start}
+.pg .win{position:relative;box-shadow:inset -1px -1px 0 var(--lo),4px 4px 0 rgba(0,0,0,.2)}
+.dC .pg .win{box-shadow:4px 4px 0 var(--edge)}
+.pl{list-style:none;font-size:13px}
+.pl li{padding:8px 10px;border-bottom:1px solid var(--lo);display:grid;gap:2px}
+.pl li:last-child{border:0}
+.pl b{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:2px 8px 2px 2px;border:2px solid var(--edge);background:#bfe3c6;color:#141c2b}
+.chip i{font:700 10px var(--mono);font-style:normal;background:#000;color:#fff;width:20px;height:20px;display:grid;place-items:center}
+.sec{position:absolute;right:10px;bottom:52px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bench">
+  <h1>VonnOS look board</h1>
+  <p>Same confirmed structure in three looks. Pick a look, then walk the screens: in the desktop frame the icons, folders and menu click through. Your photos and content are real; nothing is invented.</p>
+  <div class="row"><span class="lbl">Look</span><div class="seg" id="dirs"><button data-d="A" aria-pressed="true">A Sky (today's colours)</button><button data-d="B" aria-pressed="false">B Grape dither</button><button data-d="C" aria-pressed="false">C Phosphor outline</button></div></div>
+  <div class="row"><span class="lbl">View</span><div class="seg" id="views"><button data-v="flow" aria-pressed="false">Flow</button><button data-v="desk" aria-pressed="true">Desktop</button><button data-v="phone" aria-pressed="false">Phone</button><button data-v="states" aria-pressed="false">States</button><button data-v="tokens" aria-pressed="false">Tokens</button></div>
+  <span class="lbl" style="margin-left:8px">Theme</span><div class="seg" id="themes"><button data-t="light" aria-pressed="true">Light</button><button data-t="dark" aria-pressed="false">Dark</button></div></div>
+</header>
+<main id="main"></main>
+<script>
+{
+const IMG=/*IMGS*/{};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={name:'Vonn Salve',intro:'Full-stack developer and project manager',about:'BS Computer Science, University of Makati (UMak), College of Computing and Information Sciences. I build full-stack web apps and lead teams from idea to shipped product as project manager.'};
+const AW=[['Champion','Blockchain Campus Conference 2026','Binance Academy','November 2026','HeronPay',3,'bcc'],['Champion','UMak CCIS Infotechnolympics Hackathon','University of Makati','October 2026','HeronHub',3,'infotech'],['Top 30','eGovPH Hackathon 2026','eGovPH','July 2026','eHanda',5,'egovph']];
+const PR=[['Alunsina','Project management',0],['HeronPay','Project management',1],['eHanda','Project management',1],['Idiya','Full-stack development and project management',0],['UMak Kalinga','Frontend development and project management',0]];
+const PAL={k:'#1c2a44',y:'#e8c35a',Y:'#f6d978',G:'#ffd84a',g:'#d99a1e',w:'#fff',l:'#9aa8c0',b:'#0e1424',t:'#7fe0b0',s:'#8d99ae',S:'#c9d1de',B:'#4f8ff0',r:'#e2574c',R:'#e2574c',c:'#6fa8ff'};
+const ICO={folder:['............','.kkkkk......','kyyyyyk.....','kyyyyyykkkk.','kkkkkkkkkkkk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kYYYYYYYYYYk','kkkkkkkkkkkk','............'],
+trophy:['............','.kkkkkkkkkk.','kkGGGGGGGgkk','k.kGGGGGgk.k','k.kGGGGGgk.k','.kkGGGGGgkk.','...kGGGgk...','....kGgk....','.....kk.....','....kggk....','...kggggk...','...kkkkkk...'],
+medal:['..kk....kk..','..kRk..kck..','...kRkkck...','....kRck....','....kkkk....','...kGGGGk...','..kGGggGGk..','..kGgGGgGk..','..kGgGGgGk..','..kGGggGGk..','...kGGGGk...','....kkkk....'],
+term:['kkkkkkkkkkkk','kllllllllllk','kkkkkkkkkkkk','kbbbbbbbbbbk','kbtbbbbbbbbk','kbbtbbbbbbbk','kbtbbbbbbbbk','kbbbbtttbbbk','kbbbbbbbbbbk','kkkkkkkkkkkk','............','............'],
+doc:['..kkkkkkk...','..kwwwwwkk..','..kwlllwwkk.','..kwwwwwwwk.','..kwllllwwk.','..kwwwwwwwk.','..kwllllwwk.','..kwwwwwwwk.','..kwlllwwwk.','..kwwwwwwwk.','..kkkkkkkkk.','............'],
+bin:['....kkkk....','kkkkkkkkkkkk','kSSSSSSSSSSk','kkkkkkkkkkkk','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','.kSsSsSsSsk.','..kkkkkkkk..','............'],
+exe:['kkkkkkkkkkkk','kBBBBBBBBBBk','kBBwBBBBwBBk','kBBwBBBBwBBk','kBBBBBBBBBBk','kBwBBBBBBwBk','kBBwwwwwwBBk','kBBBBBBBBBBk','kkkkkkkkkkkk','....kkkk....','..kkkkkkkk..','............'],
+tools:['....kkkk....','...k....k...','kkkkkkkkkkkk','krrrrrrrrrrk','krrrrrrrrrrk','kkkkkSSkkkkk','krrrrSSrrrrk','krrrrrrrrrrk','krrrrrrrrrrk','kkkkkkkkkkkk','............','............'],
+link:['............','..kkkk......','.kccccck....','kcckkkcck...','kck...kckkk.','kcck..kccck.','.kcckkkcck..','..kkkcck.kk.','.....kck..k.','.....kcckkk.','......kkkk..','............'],
+star:['.....kk.....','....kGGk....','....kGGk....','kkkkkGGkkkkk','kGGGGGGGGGGk','.kGGGGGGGGk.','..kGGGGGGk..','..kGGGGGGk..','.kGGGkkGGGk.','.kGGk..kGGk.','kkk......kkk','............'],
+spk:['............','.....kk.....','....kSk..k..','kkkkSSk...k.','kSSSSSk.k..k','kSSSSSk.k..k','kSSSSSk.k..k','kkkkSSk...k.','....kSk..k..','.....kk.....','............','............']};
+const ic=n=>{let r='';ICO[n].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const img=(k,alt,cls='')=>IMG[k]?`<img class="${cls}" src="${IMG[k]}" alt="${esc(alt)}">`:`<div class="ph ${cls}"></div>`;
+
+let dir='A',view='desk',scr='home';
+const W=(t,i,x,y,w,body,st='',h='')=>`<section class="win" style="left:${x}px;top:${y}px;width:${w}px;${h?'height:'+h+'px;':''}"><div class="tl">${ic(i).replace('<svg','<svg width="18" height="18"')}<span class="t">${t}</span><i>_</i><i>&#9633;</i><i>&times;</i></div><div class="wb">${body}</div>${st?`<div class="st">${st}</div>`:''}</section>`;
+const sky=()=>[[60,180],[42,520],[18,840],[70,1060],[30,330]].map(([t,l])=>`<span class="cl" style="top:${t}px;left:${l}px"></span>`).join('');
+const intro=(page)=>`<div class="who">${img('profile','Vonn Salve wearing glasses and a tan polo shirt, looking down')}<div><h2 class="nm">${P.name}</h2><p class="lead">${P.intro}</p></div></div><p class="ab">${P.about}</p><div class="acts">${page?'':'<a class="bt acc" data-go="work">See my work</a>'}<span class="bt">Download CV</span><span class="bt">GitHub</span><span class="bt">LinkedIn</span>${page?'<span class="bt acc">Try the desktop</span>':''}</div>${page?'<div class="tline">C:\\VONN&gt; _  <span style="opacity:.7">type help</span></div>':'<p class="ab">In a hurry? <span class="bt">View as page</span></p>'}`;
+const shelf=(hi)=>`<div><div class="shelf">${AW.map((a,i)=>`<div class="tro${i===hi?' hi':''}">${ic(a[0]==='Champion'?'trophy':'medal')}<b>${a[0]}</b><span>${esc(a[1])}</span></div>`).join('')}</div><div class="plank"></div></div>`;
+const awl=()=>`<ul class="awl">${AW.map(a=>`<li class="sunk"><b>${a[0]}, ${esc(a[1])}</b>${esc(a[2])}, ${a[3]}. ${a[4]}, project manager, team of ${a[5]}</li>`).join('')}</ul>`;
+const icons=(sel)=>`<div class="icons">${[['exe','Intro.exe','home'],['folder','Work','work'],['trophy','Awards','home'],['tools','Toolbox',''],['link','Links',''],['term','Terminal','term'],['doc','CV.txt',''],['bin','Recycle Bin','term']].map(([i,l,g])=>`<button class="ic${sel===l?' sel':''}" ${g?`data-go="${g}"`:''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>`;
+const bar=(tasks,menu)=>`<div class="bar"><button class="bt${menu?' on':''}" data-go="${menu?'home':'menu'}" style="font-family:var(--disp);font-weight:700">${ic('exe').replace('<svg','<svg width="16" height="16"')} VonnOS</button><span class="bt acc">View as page</span><div class="tasks">${tasks.map((t,i)=>`<span class="bt${i===tasks.length-1?' on':''}">${t}</span>`).join('')}</div><div class="tray">${ic('trophy')}<span>${scr==='term'?'1':'0'}/8</span>${ic('spk')}<span>&#9790;</span><span>12:04</span></div></div>`;
+const sticky=`<div class="sticky"><b>Hi, I'm Vonn!</b><br>Double-click an icon to open it, and drag windows around. 8 secrets are hidden here.<br><span class="bt" style="margin-top:6px">In a hurry? View as page</span></div>`;
+
+function desk(w,h){
+ const narrow=w<900;let body='';
+ if(scr==='home'||scr==='menu'){body=icons('Intro.exe')+(narrow?'':sticky)+W('Intro.exe','exe',narrow?110:120,16,narrow?w-130:520,intro(false))+W('Trophy cabinet','trophy',narrow?130:220,narrow?360:330,narrow?w-150:540,shelf(-1)+awl(),'3 awards, click a trophy')+(scr==='menu'?`<div class="menu"><div class="side">VonnOS 26</div><ul>${[['exe','Intro.exe'],['folder','Work'],['trophy','Awards'],['tools','Toolbox'],['link','Links'],['term','Terminal'],['doc','CV.txt'],['bin','Recycle Bin']].map(([i,l],k)=>`<li class="${k===1?'on':''}">${ic(i)}${l}</li>`).join('')}<li><hr></li><li>Tidy windows</li><li data-go="off" style="cursor:pointer">Shut down...</li></ul></div>`:'')+bar(['Intro.exe','Trophy cabinet'],scr==='menu')}
+ else if(scr==='work'||scr==='proj'){body=icons('Work')+W('C:\\Work','folder',narrow?110:150,20,narrow?w-130:560,`<div class="acts"><span class="bt on">All</span><span class="bt">Software development</span><span class="bt">Project management</span></div><div class="tline">C:\\WORK&gt; dir /all_</div><div class="files sunk">${PR.map((p,i)=>`<button class="fi${scr==='proj'&&i===3?' sel':''}" data-go="proj">${ic('folder')}${p[2]?`<span class="star">${ic('star')}</span>`:''}<span>${p[0]}</span></button>`).join('')}</div>`,'5 object(s), double-click a folder')+(scr==='proj'?W('Idiya','folder',narrow?120:400,narrow?300:230,narrow?w-140:500,`<div class="proj"><p class="ab">Full-stack development and project management, solo project</p><p><b>Problem.</b> Students and small teams juggle tasks, deadlines and files across different apps.</p><p><b>What I did.</b> Designed and built a free, multi-team task platform on my own:</p><ul><li>Board and Gantt timeline views, with drag-to-reschedule</li><li>Enforced task dependencies that reschedule automatically</li><li>IdiyaBot, an optional AI assistant that previews every change</li></ul><p class="ab"><b>Stack:</b> Next.js 15, TypeScript, Tailwind, Prisma, Neon Postgres, Auth.js</p><span class="bt" style="justify-self:start">Live</span></div>`):'')+bar(scr==='proj'?['C:\\Work','Idiya']:['C:\\Work'])}
+ else if(scr==='term'){body=icons('Terminal')+(narrow?'':sticky)+W('Terminal','term',narrow?110:160,24,narrow?w-130:520,`<div class="term">VonnOS terminal. Type <b>help</b> and press Enter.\n<span class="e">C:\\VONN&gt; projects</span>\nAlunsina      Project management\nHeronPay      Project management\neHanda        Project management\nIdiya         Full-stack development and project management\nUMak Kalinga  Frontend development and project management\n\n<span class="e">C:\\VONN&gt; hire</span>\nGreat choice. Make it official: sudo hire vonn\n<span class="e">C:\\VONN&gt; _</span></div>`)+W('Recycle Bin','bin',narrow?130:560,narrow?380:300,narrow?w-150:340,`<div class="files sunk" style="grid-template-columns:repeat(2,1fr)">${['old_bugs.js','sleep_schedule.txt','logo_v7_final_FINAL.png','tabs_vs_spaces.md'].map(f=>`<div class="fi">${ic('doc')}<span>${f}</span></div>`).join('')}</div><p class="ab">Can't restore "old_bugs.js": Vonn already fixed it.</p>`)+`<div class="toast">${ic('trophy')}<b>Achievement unlocked</b><small>1/8</small><span>Dumpster diver</span></div>`+bar(['Terminal','Recycle Bin'])}
+ else if(scr==='off'){body=`<div class="off" data-go="home" style="cursor:pointer"><div>Shutting down VonnOS...<br>Thanks for stopping by.<br><span class="bt" style="margin-top:14px;font-size:16px">Restart</span></div></div>`}
+ return `<div class="os d${dir}">${sky()}${body}</div>`}
+
+function phone(mode){
+ if(mode==='desk')return `<div class="os d${dir}"><div class="icons" style="right:8px;grid-auto-flow:column;grid-template-rows:auto">${[['exe','Intro'],['folder','Work'],['trophy','Awards'],['term','Term']].map(([i,l])=>`<div class="ic" style="width:auto">${ic(i)}<span>${l}</span></div>`).join('')}</div>${W('C:\\Work','folder',6,90,378,`<div class="acts"><span class="bt on">All</span><span class="bt">Dev</span><span class="bt">PM</span></div><div class="files sunk" style="grid-template-columns:repeat(3,1fr)">${PR.map(p=>`<div class="fi">${ic('folder')}<span>${p[0]}</span></div>`).join('')}</div>`,'5 object(s)')}<div class="bar"><span class="bt" style="font-family:var(--disp);font-weight:700">VonnOS</span><span class="bt acc">Page</span><div class="tasks"><span class="bt on">C:\\Work</span></div><div class="tray">${ic('trophy')}2/8</div></div></div>`;
+ return `<div class="os d${dir}">${sky()}<div class="pg"><section class="win"><div class="tl"><span class="t">Intro.exe</span></div><div class="wb">${intro(true)}</div></section><section class="win"><div class="tl"><span class="t">Awards</span></div><div class="wb">${shelf(0)}${awl()}</div></section><section class="win"><div class="tl"><span class="t">Work</span></div><div class="wb"><div class="acts"><span class="bt on">All</span><span class="bt">Software development</span><span class="bt">Project management</span></div><div class="tline">C:\\WORK&gt; dir /all_</div><ul class="pl sunk">${PR.map(p=>`<li><b>${p[0]}</b><span class="ab">${p[1]}</span></li>`).join('')}</ul></div></section><section class="win"><div class="tl"><span class="t">Tools</span></div><div class="wb"><div class="chips">${['JavaScript','TypeScript','Python','React','Next.js','Supabase','Prisma','Figma','Jira'].map(t=>`<span class="chip"><i>${t.slice(0,2).toUpperCase()}</i>${t}</span>`).join('')}</div></div></section></div><div class="sec"><span class="bt">${ic('trophy').replace('<svg','<svg width="16" height="16"')} Secrets 2/8</span></div><div class="bar"><span class="bt">Menu</span><div class="tasks"><span class="bt on">Intro</span></div><div class="tray">${ic('spk')}<span>&#9790;</span></div></div></div>`}
+
+function frame(id,w,h,html){return `<div class="holder" data-w="${w}" data-h="${h}" id="${id}"><div class="frame" style="width:${w}px;height:${h}px">${html}</div></div>`}
+function fit(){const mn=document.getElementById('main'),cs=getComputedStyle(mn),room=mn.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8;document.querySelectorAll('.holder').forEach(hd=>{const w=+hd.dataset.w,h=+hd.dataset.h;const avail=Math.min(room,w);const k=Math.min(1,avail/w);hd.style.width=(w*k)+'px';hd.style.height=(h*k)+'px';hd.firstElementChild.style.transform=`scale(${k})`})}
+const ro=new ResizeObserver(fit);ro.observe(document.body);
+
+const NOTES={A:'<b>A, Sky.</b> Today\'s locked colours and bevels, carried onto a desktop. Least change; reads as "the same site, now you can use it".',B:'<b>B, Grape dither.</b> A checker-dithered purple desktop, magenta title bars, gold accents and hard 8 px window shadows. Loudest and most "catchy"; changes the locked colours.',C:'<b>C, Phosphor outline.</b> Flat 2 px outlines with no bevels, a pixel grid desk, mono titles, a lime accent; by night a green-phosphor screen. Most modern and terminal-forward; changes the locked colours and window style.'};
+const SCR=[['home','Home','Intro.exe and the trophy cabinet open on load'],['menu','VonnOS menu','Every app, Tidy windows, Shut down'],['work','Work','Folders, filter, typed line'],['proj','Project window','Double-click a folder (WORK-03, WORK-04)'],['term','Terminal + secret','Commands, Recycle Bin, achievement toast'],['off','Goodbye','Shut down, then Restart']];
+
+function render(){
+ const m=document.getElementById('main');let h=`<p class="note">${NOTES[dir]}</p>`;
+ if(view==='desk'){h+=`<div class="row"><span class="lbl">Screen</span><div class="seg">${SCR.map(s=>`<button data-s="${s[0]}" aria-pressed="${scr===s[0]}">${s[1]}</button>`).join('')}</div></div><p class="note">${SCR.find(s=>s[0]===scr)[2]}. Try the icons, folders and VonnOS button inside the frame.</p><div>${frame('f1280',1280,800,desk(1280,800))}<p class="cap">1280 px</p></div><div style="max-width:768px">${frame('f768',768,700,desk(768,700))}<p class="cap">768 px: below 900 px a visitor gets the page view by default; this is the desktop after "Try the desktop".</p></div>`}
+ else if(view==='phone'){h+=`<div class="phonewrap"><div>${frame('p1',390,844,phone('page'))}<p class="cap">390 px, page view (default on phones)</p></div><div>${frame('p2',390,844,phone('desk'))}<p class="cap">390 px, after "Try the desktop"</p></div></div>`}
+ else if(view==='flow'){h+=`<div class="flow">${[['desk','home','Desktop home','Entry at 900 px and wider'],['desk','menu','VonnOS menu','From the taskbar'],['desk','work','Work folders','Icon, menu or #work'],['desk','proj','Project window','Folder or #idiya'],['desk','term','Terminal and secrets','Icon; sudo hire vonn leads to the CV'],['desk','off','Goodbye','Menu, Shut down'],['phone','','Phone page view','Entry below 900 px'],['states','','States','Loading, empty, error']].map(([v,s,t,d])=>`<button class="fbox" data-v="${v}" data-s="${s}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><p class="note">Goals: Download CV (LINK-02) from Intro, CV.txt, Links or the terminal; GitHub and LinkedIn (LINK-01) from Intro or Links.</p>`}
+ else if(view==='states'){const st=(t,c,html)=>`<div><h3 style="font:700 17px 'Pixelify Sans'">${t}</h3><p class="cap" style="margin-bottom:6px">${c}</p>${frame('s'+t.length,640,400,html)}</div>`;
+  h+=`<div class="states">${st('Loading the desktop','First paint is the page layout; the desktop takes over when ready. No spinner.',`<div class="os d${dir}"><div class="pg" style="inset:0"><section class="win"><div class="tl"><span class="t">Intro.exe</span></div><div class="wb">${intro(true)}</div></section></div></div>`)}${st('Desktop failed','The layer never marks ready, so the visitor keeps the full page view. Same picture as loading.',`<div class="os d${dir}"><div class="pg" style="inset:0"><section class="win"><div class="tl"><span class="t">Intro.exe</span></div><div class="wb">${intro(true)}</div></section></div></div>`)}${st('No awards','AWARD-01: no award, no Awards icon, no trophy cabinet.',`<div class="os d${dir}">${sky()}<div class="icons">${[['exe','Intro.exe'],['folder','Work'],['tools','Toolbox'],['link','Links']].map(([i,l])=>`<div class="ic">${ic(i)}<span>${l}</span></div>`).join('')}</div>${W('Intro.exe','exe',120,16,480,intro(false))}</div>`)}${st('Unknown command','PLAY-01 answer for anything not on the list.',`<div class="os d${dir}">${W('Terminal','term',40,30,560,`<div class="term">VonnOS terminal. Type <b>help</b> and press Enter.\n<span class="e">C:\\VONN&gt; make coffee</span>\n'make coffee' is not recognized as a command. Try help.\n<span class="e">C:\\VONN&gt; _</span></div>`)}</div>`)}${st('All secrets found','PLAY-02 final message with the CV download.',`<div class="os d${dir}">${sky()}<div class="toast" style="top:150px">${ic('trophy')}<b>All 8 secrets found!</b><small>8/8</small><span>Thanks for exploring. <u>Download my CV</u></span></div></div>`)}</div>`}
+ else if(view==='tokens'){const el=document.createElement('div');el.className='os d'+dir;el.style.cssText='position:absolute;width:0;height:0';document.body.append(el);const cs=getComputedStyle(el);const names=['desk','desk2','face','field','text','muted','hi','lo','edge','title','title2','tt','link','acc','term','termT'];
+  h+=`<div class="tok"><table><thead><tr><th>Token</th><th>Value (${document.documentElement.dataset.theme||'light'})</th></tr></thead><tbody>${names.map(n=>{const v=cs.getPropertyValue('--'+n).trim();return `<tr><td>--${n}</td><td><span class="sw" style="background:${esc(v)}"></span>${esc(v)}</td></tr>`}).join('')}</tbody></table></div><p class="note">Type: ${dir==='C'?'IBM Plex Mono 700 for titles and the name':'Pixelify Sans 500 and 700 for titles and the name'}; IBM Plex Sans 400 and 700 for text; IBM Plex Mono for terminals. Radius 0. ${dir==='C'?'Windows: flat 2 px outline, 5 px hard shadow, no bevel.':dir==='B'?'Windows: 2 px bevel, 8 px hard shadow in the edge colour; desk 8 px checker dither.':'Windows: 2 px bevel, soft 6 px offset shadow.'} Spacing: 12 px inside windows, 16 px page edge on phones. Switch the theme to see the dark values.</p>`;el.remove()}
+ m.innerHTML=h;fit()}
+
+const press=(sel,attr,val)=>document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+document.getElementById('dirs').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;press('#dirs','d',dir);render()};
+document.getElementById('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;press('#views','v',view);render()};
+document.getElementById('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;press('#themes','t',b.dataset.t);render()};
+document.getElementById('main').onclick=e=>{const g=e.target.closest('[data-go],[data-s],[data-v]');if(!g)return;
+ if(g.dataset.v){view=g.dataset.v;press('#views','v',view);if(g.dataset.s)scr=g.dataset.s;render();return}
+ if(g.dataset.s){scr=g.dataset.s;render();return}
+ scr=g.dataset.go==='menu'?'menu':g.dataset.go;render()};
+if(matchMedia('(prefers-color-scheme: dark)').matches&&!document.documentElement.dataset.theme){document.documentElement.dataset.theme='dark';press('#themes','t','dark')}
+render();
+}
+</script>
+</body>
+</html>

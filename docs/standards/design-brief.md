@@ -1,6 +1,6 @@
 # Design Brief
 
-**Status:** Locked 2026-11-24 by the owner: direction B, File explorer. Changed by the owner 2026-11-25: see [first-look.md](../design/first-look.md).
+**Status:** Locked 2026-11-24 by the owner: direction B, File explorer. Changed by the owner 2026-11-25: see [first-look.md](../design/first-look.md). Extended by the owner 2026-12-04 for the desktop view and playground (PRD 0.7.0): direction A, Sky.
 
 This file holds *how* the product looks: tokens and visual rules. It never adds requirements; the PRD does.
 
@@ -60,15 +60,40 @@ The approved values of [tools-board.html](../design/tools-board.html), for the T
 - **Type:** name 14 (13 at 330 px and below), piece number and group 12, Start and Finish 16, credit line 14 in `--muted`.
 - **Changes from the board:** piece numbers show at every width and at full strength (AA contrast); the key gives each group its numbers; tile colors change at once, without the board's 0.12 s fade (it left text on the old color after a theme switch); the focus outline takes the tile's text color.
 
+## Desktop view and playground (owner, locked 2026-12-04)
+
+Requirements: PRD 0.7.0 (SITE-01, SITE-04, AWARD-04, PLAY-01 to PLAY-04). Direction A, Sky: the tokens above, unchanged. Approved in [board-A-redesign.html](../design/board-A-redesign.html).
+
+| Token | Use | Light | Dark |
+| --- | --- | --- | --- |
+| `--term` | terminal, typed line and toast background | `#0e1424` | `#0e1424` |
+| `--termText` | terminal text and toast title | `#b7f0d0` | `#b7f0d0` |
+| `--note` | sticky note paper | `#fff6a8` | `#fff6a8` |
+| `--noteText` | sticky note text and edge | `#3a2f00` | `#3a2f00` |
+| `--plank` | shelf wood, light and dark grain | `#8a5a2b`, `#7a4e24` | same |
+| `--gold` | trophy and medal metal, highlight and shade | `#ffd84a`, `#d99a1e` | same |
+
+- **Desktop:** the sky background fills the screen above a 42 to 44 px taskbar. Icons run down the left edge, 86 px wide, a 38 to 40 px 12 by 12 pixel drawing over a white label with a 1 px black outline in four directions. A selected icon gets a `--title` tint at 50% and a dotted white edge.
+- **Windows (desktop):** the existing bevel, plus a 6 px offset shadow of black at 22%. Title bar buttons are 22 to 26 px bevelled squares labelled _ , □ , ×, each with an accessible name. An inactive window's title bar desaturates. Status bar 12 to 13 px in `--muted`. On load, Intro.exe at the left after the icons, the Trophy cabinet below and to its right, overlapping.
+- **Sticky note:** 220 px, top right, rotated 1.5°, 2 px `--noteText` edge, 4 px shadow of black at 30%. Hidden below 640 px.
+- **Taskbar (desktop):** `--face`, 2 px `--hi` top edge. From the left: VonnOS button (Pixelify Sans 700, the Intro icon), View as page (`--badge` fill, `--badgeText`), one button per open window (current one pressed), then a sunken tray with the trophy and count, sound, theme and clock.
+- **VonnOS menu:** 230 to 240 px above the VonnOS button, a 28 to 30 px vertical strip in the title gradient reading "VonnOS 26", rows of at least 40 px with 20 to 24 px icons; the hovered or focused row takes the title colors.
+- **Trophy shelf:** three columns, each a 54 to 64 px trophy or medal, placement in Pixelify Sans 700 and the hackathon in 12 to 13 px `--muted`; under them a 12 to 14 px plank in `--plank` with a lighter top and darker bottom edge. The chosen trophy's placement takes the badge colors.
+- **Terminal:** `--term` with `--termText`, IBM Plex Mono 600 to 700 at 13 to 14 px, echoed commands in white. Page view on phones: one line, "C:\VONN> _" with "type help", growing once the visitor types.
+- **Achievement toast:** top centre, `--term` with a 2 px `--termText` edge and a 4 px shadow; trophy at left, title in Pixelify Sans in `--termText`, count at right in mono `--gold`.
+- **Secrets button (page view):** bottom right above the taskbar, a bevelled button "Secrets n/8" that opens the list.
+- **Goodbye screen:** black, Pixelify Sans 500 at 22 px in `#ffb347`, with a Restart button.
+- **Confetti:** square pixels of 4 and 6 px in `--gold`, `--badge`, `--title2`, `#ff6b8b` and white, falling with gravity; none with reduced motion set.
+
 ## Rules
 
 - Design values come only from these tokens. No ad-hoc colors, radii, or shadows.
-- One scrolling page of fixed windows. No dragging, and no minimize, maximize, or close buttons.
+- Page view: one scrolling page of fixed windows. No dragging, and no minimize, maximize, or close buttons. Desktop view (SITE-04): windows move by their title bar and have minimize, maximize and close buttons; see "Desktop view" below.
 - From 900 px wide: one centered column of at most 1040 px with no folder tree, projects are rows, and the taskbar shows every section with its icon, the current one in the title colors, and the theme toggle. Below that the taskbar has a Menu button; the section buttons also show from 640 px (owner, 2026-11-25).
 - The theme toggle sits at the right of the taskbar and names the theme it switches to.
 - Below 640 px, award photos are 120 px wide beside their text and the profile photo is 108 by 120 px, to keep NFR-01 (owner, 2026-11-25). An award photo opens its full image.
 - Headings keep real capitalization (eHanda, HeronPay, UMak Kalinga).
-- Icons are original 8 by 8 pixel drawings. No operating system logos, icons, or artwork.
+- Icons are original 8 by 8 pixel drawings; desktop icons, trophies and the medal are original 12 by 12 drawings. No operating system logos, icons, or artwork.
 - Content is readable without JavaScript. Image space is reserved before images load.
 - Respect `prefers-reduced-motion` and keyboard access in every interactive component. Focus is always visible.
 - Text contrast meets WCAG AA in both themes. In the dark theme the bevel alone is faint, so controls must also have a text label.
@@ -78,4 +103,5 @@ The approved values of [tools-board.html](../design/tools-board.html), for the T
 
 - Build from: [board-b.html](../design/board-b.html). All directions: [board.html](../design/board.html). Board: <https://claude.ai/artifact/31F9qe9cVb1ksfscPveb6v> (private).
 - Flow, wireframes, and states: [first-look.md](../design/first-look.md).
+- Redesign (PRD 0.7.0): build from [board-A-redesign.html](../design/board-A-redesign.html). All three looks: [board-redesign.src.html](../design/board-redesign.src.html). Board: <https://claude.ai/artifact/CjR4i542WYBxdewB21c8Yp> (private). Design: [2026-12-04-interactive-redesign-design.md](../design/2026-12-04-interactive-redesign-design.md). Architecture: [ADR 0002](../adr/0002-desktop-layer.md).
 - The board is plain CSS with container queries. The build may use other tooling but must match it.
