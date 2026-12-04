@@ -1,6 +1,6 @@
 # Ticket 04: Trophy shelf
 
-**PRD IDs:** AWARD-04, MOTION-02, PLAY-02
+**PRD IDs:** AWARD-04, MOTION-02, PLAY-02, PLAY-03 (the trophy fanfare; added in plan Round 12, owner)
 **Route:** builder (see `docs/model-routing.md`)
 **E2E flow:** `e2e/flows/awards-shelf.spec.ts`
 
@@ -14,7 +14,7 @@
 - `src/components/Motion.tsx` (existing confetti)
 - `src/content/awards.ts`, `src/lib/awards.ts`
 - `src/lib/secrets.ts`, `src/lib/sound.ts`
-- `docs/PRD.md`: only AWARD-04, MOTION-02, PLAY-02, and any ID they name
+- `docs/PRD.md`: only AWARD-04, MOTION-02, PLAY-02, PLAY-03, and any ID they name
 
 ## Files Allowed
 
@@ -36,6 +36,7 @@
 - AWARD-04 acceptance 1-3; AWARD-01 to AWARD-03 still hold unchanged.
 - MOTION-02 acceptance 1 for trophy confetti.
 - PLAY-02 trigger 6 (every trophy clicked).
+- PLAY-03: with sound on, a trophy press plays the fanfare, once on the press that finds the secret; with sound off, nothing (plan Round 12).
 - Ticket detail: cup for "Champion", medal otherwise; with no award the shelf is hidden with the section (AWARD-01).
 - NFR-04 and NFR-08 still hold; NFR-09: no new dependency.
 
