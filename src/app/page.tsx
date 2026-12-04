@@ -17,7 +17,7 @@ import styles from './page.module.css';
 export default function Home() {
   const sections = sectionsFor(awards);
   return (
-    <div className={styles.desk}>
+    <div className={`${styles.desk} ${styles.home}`}>
       <div className={styles.page}>
         <div className={styles.column}>
           <main className={styles.main}>

@@ -8,6 +8,9 @@ export type Win = {
   x: number;
   y: number;
   w: number;
+  // Its greatest height, set where it opens so that it fits there; moving never changes it. 0: the
+  // whole desk.
+  h: number;
 };
 
 export type WinState = {
@@ -20,12 +23,14 @@ export type WinState = {
 export type View = { width: number; height: number; top?: number };
 
 export type WinAction =
-  | { type: 'open'; id: string; at?: Pick<Win, 'x' | 'y' | 'w'> }
+  | { type: 'open'; id: string; at?: Pick<Win, 'x' | 'y' | 'w'> & { h?: number } }
   | { type: 'focus'; id: string }
   | { type: 'minimize'; id: string }
   | { type: 'maximize'; id: string }
   | { type: 'close'; id: string }
   | { type: 'move'; id: string; x: number; y: number; view: View }
+  // The screen changed size: every window's title bar back on screen (SITE-04 acceptance 7).
+  | { type: 'fit'; id: string; view: View }
   // Minimizes every window but this one (Tidy windows, or a shake).
   | { type: 'tidy'; id: string }
   // Everything closed again, for a restart after shutting down.
@@ -40,7 +45,7 @@ const KEEP_Y = 40;
 export function initial(ids: readonly string[]): WinState {
   const wins: Record<string, Win> = {};
   for (const id of ids) {
-    wins[id] = { open: false, minimized: false, maximized: false, x: 0, y: 0, w: 0 };
+    wins[id] = { open: false, minimized: false, maximized: false, x: 0, y: 0, w: 0, h: 0 };
   }
   return { wins, order: [] };
 }
@@ -71,7 +76,7 @@ export function reduce(state: WinState, action: WinAction): WinState {
   switch (action.type) {
     case 'open':
       return set(
-        { open: true, minimized: false, ...(win.open ? {} : action.at) },
+        { open: true, minimized: false, ...(win.open ? {} : { h: 0, ...action.at }) },
         toFront(state.order, action.id),
       );
     case 'focus':
@@ -97,6 +102,11 @@ export function reduce(state: WinState, action: WinAction): WinState {
     }
     case 'reset':
       return initial(Object.keys(state.wins));
+    case 'fit': {
+      const wins: Record<string, Win> = {};
+      for (const [id, w] of Object.entries(state.wins)) wins[id] = w.open ? fit(w, action.view) : w;
+      return { wins, order: state.order };
+    }
     case 'move': {
       const { view } = action;
       const x = Math.min(Math.max(action.x, KEEP_X - win.w), view.width - KEEP_X);
@@ -123,9 +133,22 @@ const AT: Record<string, [number, number]> = {
   recycle: [560, 300],
 };
 
-export function place(id: string, index: number, view: View): Pick<Win, 'x' | 'y' | 'w'> {
-  if (view.width <= PHONE_MAX) return { x: 0, y: view.top ?? 0, w: view.width };
+function fit(win: Win, view: View): Win {
+  const top = view.top ?? 0;
+  const w = view.width <= PHONE_MAX ? view.width : Math.min(win.w, view.width - 16);
+  const x =
+    view.width <= PHONE_MAX ? 0 : Math.min(Math.max(win.x, 8), Math.max(8, view.width - w - 8));
+  const y = Math.min(Math.max(win.y, top), Math.max(top, view.height - KEEP_Y));
+  const h = win.h ? Math.min(win.h, view.height - 16) : 0;
+  return x === win.x && y === win.y && w === win.w && h === win.h ? win : { ...win, x, y, w, h };
+}
+
+export function place(id: string, index: number, view: View): Pick<Win, 'x' | 'y' | 'w' | 'h'> {
+  if (view.width <= PHONE_MAX) {
+    const y = view.top ?? 0;
+    return { x: 0, y, w: view.width, h: view.height - y - 8 };
+  }
   const w = Math.min(WIDTH[id] ?? 500, view.width - 16);
   const [x0, y0] = AT[id] ?? [150 + 30 * index, 40 + 30 * index];
-  return { x: Math.max(8, Math.min(x0, view.width - w - 8)), y: y0, w };
+  return { x: Math.max(8, Math.min(x0, view.width - w - 8)), y: y0, w, h: view.height - y0 - 8 };
 }

@@ -162,9 +162,14 @@ export function Desktop() {
   // taskbar) lands in the same task as the desktop's taskbar, so the two never show together.
   useLayoutEffect(() => {
     const root = document.documentElement;
+    // On a resize the bar is measured again and every window is brought back on screen.
     const setBar = () => root.style.setProperty('--bar', `${barHeight()}px`);
+    const onResize = () => {
+      setBar();
+      dispatch({ type: 'fit', id: 'welcome', view: desk() });
+    };
     setBar();
-    window.addEventListener('resize', setBar);
+    window.addEventListener('resize', onResize);
     root.dataset['desktopReady'] = '';
     for (const { id, slot } of slots) {
       sectionEl(id)?.querySelector(':scope > h1, :scope > h2')?.after(slot);
@@ -185,18 +190,18 @@ export function Desktop() {
 
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('resize', setBar);
+      window.removeEventListener('resize', onResize);
       delete root.dataset['desktopReady'];
       slots.forEach(({ slot }) => slot.remove());
       root.style.removeProperty('--bar');
       for (const el of document.querySelectorAll<HTMLElement>(WINDOW)) {
         el.hidden = false;
-        for (const p of ['--x', '--y', '--w', 'z-index']) el.style.removeProperty(p);
+        for (const p of ['--x', '--y', '--w', '--h', 'z-index']) el.style.removeProperty(p);
         for (const a of ['data-front', 'data-max', 'data-pop']) el.removeAttribute(a);
         el.classList.remove(styles.wobble ?? '');
       }
     };
-  }, [open, openTarget, slots]);
+  }, [open, openTarget, slots, desk]);
 
   // The state, onto the window elements, before the first paint of a newly opened one.
   useLayoutEffect(() => {
@@ -209,6 +214,8 @@ export function Desktop() {
       el.style.setProperty('--x', `${win.x}px`);
       el.style.setProperty('--y', `${win.y}px`);
       el.style.setProperty('--w', `${win.w}px`);
+      if (win.h) el.style.setProperty('--h', `${win.h}px`);
+      else el.style.removeProperty('--h');
       el.style.zIndex = String(state.order.indexOf(id) + 1);
       el.toggleAttribute('data-front', id === inFront);
       el.toggleAttribute('data-max', win.maximized);

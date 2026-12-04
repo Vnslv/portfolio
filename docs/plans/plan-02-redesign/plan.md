@@ -108,6 +108,18 @@
 - Test-only files outside the ticket's list, no assertion weakened: `desktop-taskbar.spec.ts` and `desktop-windows.spec.ts` read the icons by `id` and now expect all 8 apps in the menu and on the desk (SITE-04 acceptance 1 and 5).
 - NFR-01: the page's compressed script went from 167,036 to 167,975 bytes (+939: the three drawings in `Icon.tsx` and the terminal's open event ship with the page); CSS is 9,993 of the 12,288-byte cap.
 
+### Round 11 (2026-12-05, during T10)
+
+- Owner: `.github/workflows/compliance.yml` may change (outside the ticket's list) to run Lighthouse with desktop settings beside the phone run, and to run `scripts/check-deps.mjs` (NFR-09).
+- Built: `scripts/check-deps.mjs` with `scripts/test/check-deps.test.mjs` (NFR-09), run in `compliance.yml`; `lighthouserc.desktop.json` (desktop preset, so the desktop view), run in `compliance.yml` after the phone run; a `lighthouse` package script runs both locally. The both-views checks are a new flow, `e2e/flows/quality-views.spec.ts` (axe at 390 and 1280 px in both themes, a keyboard pass on the desktop, reduced motion and no JavaScript in both views, phones never downloading the desktop code, and no jump into the desktop layout), because `quality-gate.spec.ts` was already past the 150-line flow size.
+- NFR-01 finding: on this build the desktop-settings run scores 0.76 (needs 0.9): LCP 739 to 756 ms, TBT 0, CLS 0.796 in all 3 runs. The page paints in the page layout, then moves into the desktop layout when the desktop chunk marks ready (ADR 0002), and that move is the shift. The phone run passes. Fixing it changes product code outside the ticket's list: stopped to ask the owner.
+- Owner: in the desktop view the home page stays unseen (still laid out) until the desktop marks ready, then shows in the desktop layout; if it never gets ready, a CSS-only timer shows the page layout after 2 s (`page.module.css` `.home`, added to `page.tsx`; the not-found page, which has no desktop, is not hidden). Without script no view is set, so nothing changes. After: desktop settings score 1.0 in 3 of 3 runs, CLS 0.000, LCP 744 to 759 ms. ADR 0002 says "until then, and whenever it fails, the visitor sees the page layout": the owner updates it (wording proposed in the T10 report).
+- Owner bug report (2026-12-05), fixed on this branch (product files outside the ticket's list: `page.module.css`, `desktop/windows.ts`, `desktop/Desktop.tsx`, `desktop/Desktop.module.css`):
+  - Dragging resized a window: its greatest height came from its current top. It is now set where the window opens (`h` in the reducer, `--h`) and kept while it moves; a window dragged low runs under the taskbar.
+  - After the screen shrank, windows stayed off screen with their content cut to a few pixels. A `fit` action on resize now narrows and moves every open window so its title bar is on screen (8 px margins, as where windows open; full width on a phone).
+  - On a short screen the eight desk icons ran under the copyright line; they now wrap into a second column above it.
+  - Tests first: 3 `fit` unit tests and the E2E "dragging a window keeps its size; after the screen shrinks every title bar is on screen" in `desktop-windows.spec.ts`, both red before the fix.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

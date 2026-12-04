@@ -108,6 +108,38 @@ describe('windows', () => {
   });
 });
 
+// SITE-04 acceptance 2 and 7: after the screen shrinks, every window's title bar is back on
+// screen, so it can be reached without dragging.
+describe('fit', () => {
+  const big = { width: 1280, height: 756 };
+  const small = { width: 1000, height: 556 };
+  it('moves and narrows open windows so each title bar is fully on screen', () => {
+    const s = run(
+      start(),
+      { type: 'open', id: 'awards', at: { x: 700, y: 620, w: 560 } },
+      { type: 'open', id: 'work', at: { x: 100, y: 40, w: 1200 } },
+      { type: 'fit', id: 'awards', view: small },
+    );
+    // 8 px from the edge, as where windows open (place).
+    expect(s.wins['awards']).toMatchObject({ x: 1000 - 560 - 8, y: 556 - 40, w: 560 });
+    expect(s.wins['work']).toMatchObject({ x: 8, y: 40, w: 1000 - 16 });
+  });
+
+  it('leaves windows that already fit as they are', () => {
+    const s = run(start(), { type: 'open', id: 'awards', at: { x: 240, y: 300, w: 560 } });
+    expect(reduce(s, { type: 'fit', id: 'awards', view: big }).wins).toEqual(s.wins);
+  });
+
+  it('a window under the icons on a phone stays below them', () => {
+    const s = run(
+      start(),
+      { type: 'open', id: 'welcome', at: { x: 0, y: 10, w: 400 } },
+      { type: 'fit', id: 'welcome', view: { width: 390, height: 700, top: 120 } },
+    );
+    expect(s.wins['welcome']).toMatchObject({ x: 0, y: 120, w: 390 });
+  });
+});
+
 describe('place', () => {
   it('on a wide screen: Intro after the icons, Awards below and to its right, overlapping', () => {
     const view = { width: 1280, height: 800 };
