@@ -79,7 +79,8 @@ test('PRIV-01 acceptance 3 and 4: the device keeps only what the note lists, and
   await page.goto('/');
   // Use each thing the note names: theme, sound, a secret, then the view.
   await page.locator('[data-theme-slot] button').click();
-  await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  // By its slot, as for the theme: its label names the state it switches to.
+  await page.locator('[data-sound-slot] button').click();
   await page.evaluate(() =>
     window.dispatchEvent(new CustomEvent('vonn:secret', { detail: 'terminal' })),
   );
