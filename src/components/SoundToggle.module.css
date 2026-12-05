@@ -22,7 +22,7 @@
 }
 
 /* On: pressed in, like the current section button. */
-.slot > :global(.button)[aria-pressed='true'] {
+.slot > :global(.button)[data-on] {
   border-color: var(--edge) var(--hi) var(--hi) var(--edge);
   box-shadow: inset 1px 1px 0 var(--lo);
   font-weight: 700;
