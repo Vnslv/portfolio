@@ -1,0 +1,104 @@
+/* SITE-04, design brief (Desktop): icons down the left edge, 86 px wide, a 40 px drawing over a
+   white label outlined in black in four directions; a selected icon gets a --title tint at 50%
+   and a dotted white edge. On a phone they form a grid at the top. Behind the windows. */
+.icons {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 0;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 86px;
+  padding: 4px 2px;
+  border: 1px dotted transparent;
+  background: none;
+  color: #fff;
+  font: 700 13px/1.2 var(--display);
+  text-shadow:
+    1px 0 #000,
+    -1px 0 #000,
+    0 1px #000,
+    0 -1px #000;
+  cursor: inherit;
+}
+
+.icon[data-selected] {
+  background: color-mix(in srgb, var(--title) 50%, transparent);
+  border-color: #fff;
+}
+
+.icon:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+/* The sticky note: 220 px, top right, rotated 1.5 degrees; hidden below 640 px. */
+.sticky {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 0;
+  width: 220px;
+  padding: 10px 12px;
+  background: var(--note);
+  color: var(--noteText);
+  border: 2px solid var(--noteText);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 30%);
+  transform: rotate(1.5deg);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.sticky p {
+  margin: 0 0 6px;
+}
+
+.sticky p:last-child {
+  margin: 0;
+}
+
+.sticky b {
+  font-family: var(--display);
+}
+
+@media (max-width: 639px) {
+  .icons {
+    right: 12px;
+    grid-template-columns: repeat(auto-fill, 72px);
+  }
+
+  .icon {
+    width: 72px;
+  }
+
+  .sticky {
+    display: none;
+  }
+}
+
+/* SITE-04: a window's title-bar buttons, 24 px bevelled squares at the right of the title bar. */
+.controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+}
+
+.controls :global(.button) {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  justify-content: center;
+  font: 700 14px/1 var(--display);
+}

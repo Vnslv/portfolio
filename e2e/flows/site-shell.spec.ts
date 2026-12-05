@@ -238,10 +238,10 @@ test.describe('SITE-01, SITE-02 page shell', () => {
         }
         await page.keyboard.press('Tab');
         await expect(bar(page).getByRole('button', { name: 'Sound' })).toBeFocused();
-        // From 1000 px the view switch comes next; the desktop view opens from 900 px (SITE-01).
+        // From 1000 px the view switch comes next; these flows run in the page view (config).
         if (width >= 1000) {
           await page.keyboard.press('Tab');
-          await expect(bar(page).getByRole('button', { name: 'View as page' })).toBeFocused();
+          await expect(bar(page).getByRole('button', { name: 'Try the desktop' })).toBeFocused();
         }
         await page.keyboard.press('Tab');
         await expect(themeButton(page)).toBeFocused();
@@ -509,8 +509,8 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
   const NARROW = ['Menu', 'Projects', 'Sound', 'Dark theme'];
   const MIDDLE = [...LABELS, 'Sound', 'Dark theme'];
   const WIDE = [...LABELS, 'Sound', 'Dark theme'];
-  // From 1000 px the view switch sits between them; the desktop view opens from 900 px (SITE-01).
-  const WIDEST = [...LABELS, 'Sound', 'View as page', 'Dark theme'];
+  // From 1000 px the view switch sits between them; these flows run in the page view (config).
+  const WIDEST = [...LABELS, 'Sound', 'Try the desktop', 'Dark theme'];
   for (const [width, shown] of [
     [320, NARROW],
     [390, NARROW],

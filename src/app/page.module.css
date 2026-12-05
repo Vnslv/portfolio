@@ -81,3 +81,66 @@
     gap: 20px;
   }
 }
+
+/* SITE-04, ADR 0002: the desktop layout, only once the desktop layer has marked the page ready.
+   The windows float over the sky above the taskbar, placed and stacked by the layer through --x,
+   --y, --w and z-index; a closed or minimized one is hidden with the hidden attribute and stays
+   in the page. The windows sit in their own layer under the taskbar. */
+:global(html[data-desktop-ready]) .main {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+:global(html[data-desktop-ready]) .main > section {
+  /* Important: the awards' confetti sets an inline relative position on its window (Motion). */
+  position: fixed !important;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  max-height: calc(100dvh - var(--bar) - var(--y) - 8px);
+  display: flex;
+  flex-direction: column;
+  animation: none;
+  box-shadow:
+    inset -1px -1px 0 var(--lo),
+    inset 1px 1px 0 var(--face),
+    6px 6px 0 rgb(0 0 0 / 22%);
+}
+
+:global(html[data-desktop-ready]) .main > section[hidden] {
+  display: none;
+}
+
+:global(html[data-desktop-ready]) .main > section[data-max] {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100dvh - var(--bar));
+  max-height: none;
+}
+
+/* The copyright line stays on screen at the bottom left of the desk, clear of the Secrets button. */
+:global(html[data-desktop-ready]) .column > footer {
+  position: fixed;
+  left: 12px;
+  bottom: calc(var(--bar) + 4px);
+}
+
+/* MOTION-01, MOTION-03: a window pops into place when it opens; closing and minimizing are at
+   once. In the desktop view the page's startup box does not show: the windows are the opening. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-desktop-ready]) .main > section[data-pop] {
+    animation: pop 0.3s steps(3);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+  }
+}
+
+:global(html[data-view='desktop']) .desk :global([data-boot]) {
+  display: none;
+}

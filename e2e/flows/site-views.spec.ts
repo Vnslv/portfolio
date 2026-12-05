@@ -6,6 +6,9 @@ import { sectionsFor } from '../../src/lib/awards';
 // SITE-01 (the two views and the switch), PLAY-01 (`desktop` and `page`) and ADR 0002 (first paint
 // is the page layout; the desktop layer loads only in the desktop view and its failure keeps the
 // page view).
+// No saved view, so the width picks (the config saves the page view for the other flows).
+test.use({ storageState: { cookies: [], origins: [] } });
+
 const phone = { width: 390, height: 800 };
 const desktop = { width: 1280, height: 800 };
 const ids = sectionsFor(awards).map((s) => s.id);
@@ -57,7 +60,8 @@ test.describe('SITE-01 two views', () => {
     await introSwitch(page).click();
     expect(await view(page)).toBe('desktop');
     await expect.poll(() => ready(page)).toBe(true);
-    expect(chunks.length).toBeGreaterThan(0);
+    // Responses are read as they arrive, so the count is waited for.
+    await expect.poll(() => chunks.length).toBeGreaterThan(0);
     await expect(introSwitch(page)).toHaveText('View as page');
     expect(await saved(page)).toBe('desktop');
 
@@ -108,7 +112,9 @@ test.describe('SITE-01 two views', () => {
     await page.waitForTimeout(300);
     expect(await view(page)).toBe('desktop');
     await page.setViewportSize(desktop);
-    await page.locator('#welcome a[href="#work"]').click();
+    // In the desktop view the Awards window overlaps the intro, so its link is used by keyboard.
+    await page.locator('#welcome a[href="#work"]').focus();
+    await page.keyboard.press('Enter');
     await page.getByRole('navigation').getByRole('link', { name: 'Links', exact: true }).click();
     expect(await view(page)).toBe('desktop');
     expect(await saved(page)).toBeNull();

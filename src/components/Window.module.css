@@ -50,3 +50,26 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+/* SITE-04: in the ready desktop view the title bar leaves room for its buttons (desktop layer),
+   and is where a window is dragged. */
+:global(html[data-desktop-ready]) .title {
+  flex: none;
+  padding-right: 92px;
+  touch-action: none;
+}
+
+/* The window in front keeps its title colors; the others desaturate. */
+:global(html[data-desktop-ready]) .win:not([data-front]) > .title {
+  filter: saturate(0.2);
+}
+
+:global(html[data-desktop-ready]) .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+:global(html[data-desktop-ready]) .status {
+  flex: none;
+}
