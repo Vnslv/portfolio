@@ -83,10 +83,9 @@ const desktop = { width: 1280, height: 800 };
 const SMALL = '/images/profile-small.webp';
 const ALT = 'Vonn Salve wearing glasses and a tan polo shirt, looking down';
 
-// The compressed size of the page's CSS before this ticket (gzip, build of the untouched source),
-// and the ticket's limit on what the new background may add: 3 KB.
-const CSS_BEFORE = 3922;
-const CSS_ALLOWANCE = 3 * 1024;
+// The cap on all of the page's CSS, compressed: 10 KB through plan 02 (owner, 2026-12-04). In
+// plan 01 it was the CSS before the sky ticket (3922 bytes) plus the sky's 3 KB.
+const CSS_CAP = 10 * 1024;
 
 const toggle = (page: Page) => page.getByRole('button', { name: /^(Dark|Light) theme$/ });
 
@@ -391,7 +390,9 @@ test.describe('the sky and the night', () => {
     expect(requested.slice(loaded)).toEqual([]);
   });
 
-  test('NFR-01: the background adds at most 3 KB of compressed CSS', async ({ page }) => {
+  test('NFR-01: the page CSS, background included, stays within the compressed cap', async ({
+    page,
+  }) => {
     await page.goto('/');
     const sheets = await page
       .locator('link[rel="stylesheet"]')
@@ -401,7 +402,7 @@ test.describe('the sky and the night', () => {
     for (const href of sheets) {
       compressed += gzipSync(await (await page.request.get(href)).body()).length;
     }
-    expect(compressed).toBeLessThanOrEqual(CSS_BEFORE + CSS_ALLOWANCE);
+    expect(compressed).toBeLessThanOrEqual(CSS_CAP);
   });
 });
 

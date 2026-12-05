@@ -3,6 +3,7 @@ import { Footer } from '@/components/Footer';
 import { Intro } from '@/components/Intro';
 import { Links } from '@/components/Links';
 import { Motion } from '@/components/Motion';
+import { Secrets } from '@/components/Secrets';
 import { Taskbar } from '@/components/Taskbar';
 import { Tools } from '@/components/Tools';
 import { Work } from '@/components/Work';
@@ -28,6 +29,8 @@ export default function Home() {
           <Footer />
         </div>
       </div>
+      {/* Before the taskbar, so the theme toggle stays the last control (THEME-01, PLAY-02). */}
+      <Secrets />
       <Taskbar sections={sections} />
       <Motion />
     </div>
