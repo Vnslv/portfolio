@@ -103,3 +103,47 @@
     transform: translateX(-12px);
   }
 }
+
+/* WORK-03, SITE-04: in the ready desktop view the projects are folders in a sunken pane (approved
+   board, Work). Each opens in its own window, so the card's badges and details stay folded away. */
+:global(html[data-desktop-ready]) .list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+  padding: 8px;
+  background: var(--field);
+  border: 2px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+:global(html[data-desktop-ready]) .list > li > :not(details, :first-child),
+:global(html[data-desktop-ready]) .list details > :not(summary),
+:global(html[data-desktop-ready]) .list summary > span:not(:first-child) {
+  display: none;
+}
+
+:global(html[data-desktop-ready]) .list > li {
+  border: 0;
+}
+
+:global(html[data-desktop-ready]) .list summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+:global(html[data-desktop-ready]) .list summary > * {
+  grid-row: auto;
+}
+
+:global(html[data-desktop-ready]) .list summary h3 {
+  font-size: 13px;
+}
+
+:global(html[data-desktop-ready]) .list summary[data-selected] h3 {
+  background: var(--title);
+  color: var(--titleText);
+}

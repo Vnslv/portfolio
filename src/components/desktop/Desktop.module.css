@@ -120,3 +120,49 @@
     transform: translateX(4px) rotate(1deg);
   }
 }
+
+/* CV.txt: a notepad page (SITE-04 acceptance 8). */
+.note {
+  padding: 12px;
+  background: var(--field);
+  border: 2px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+/* The Recycle Bin's files (PLAY-04), in a sunken pane as on the board, and its answer. */
+.files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--field);
+  border: 2px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+.files button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.files button:focus-visible {
+  background: var(--title);
+  color: var(--titleText);
+}
+
+.said {
+  min-height: 1.5em;
+  color: var(--muted);
+}

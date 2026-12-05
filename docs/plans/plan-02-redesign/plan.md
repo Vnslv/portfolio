@@ -94,6 +94,20 @@
   - `play-sound.spec.ts`: the blocked-storage test waits for the desktop to be ready (blocked storage at 1280 px opens the desktop view, SITE-01) before clicking, then after reload; it had resolved the page bar's Sound button just before that bar was hidden (2 in 8 runs under load).
 - NFR-01: the page's compressed script went from 167,082 to 167,036 bytes (-46; the taskbar is in the desktop chunk, loaded only in the desktop view); CSS is 10,061 of the 10,240-byte cap (+713), leaving 179 bytes for T09 and T10.
 
+### Round 10 (2026-12-05, during T09)
+
+- Owner: the page's compressed CSS cap rises to 12 KB through plan 02 (`motion.spec.ts`, `theme-sky.spec.ts`), asked when 179 bytes were left. After T09 the page view's CSS measured 9,993 bytes, under the old 10 KB: the desktop's styles now load in their own chunk, so the raise was not needed for T09. The cap stays at the owner's 12 KB.
+- Owner: the Terminal, CV.txt and Recycle Bin drawings (from the approved board, in the theme's tokens) go in `src/components/Icon.tsx`, outside the ticket's list.
+- Built: `desktop/Apps.tsx` (the window shell for the desktop's own windows, project windows, CV.txt, Recycle Bin); `Desktop.tsx` adds the apps and project windows, the folder clicks, `hashchange` and the terminal's open event; `ProjectCard.tsx` exports `Details` (with a window close) so a project window shows the same details (WORK-03); `Terminal.tsx` offers `open <name>` to the desktop first (`vonn:open`), else the page's link handling; `Work.module.css` draws the folders under `data-desktop-ready` only; `content/desktop.ts` adds the three icons (key `section` renamed `id`), CV.txt's title and the Recycle Bin wording from PLAY-04.
+- Agent's calls, for the owner to check:
+  - A project link (`/#idiya`, a clicked `#idiya`, or `open idiya`) opens the Work window and the project's window in front of it (as on the board). When the address names a window on load, Awards opens at once behind it instead of 350 ms later, so the linked window stays in front.
+  - The "award star" (ticket test 1) is the project's award badge, shown at the top of its window and linking to the award (AWARD-02); folders carry no star.
+  - CV.txt's summary is the profile's name, intro and about, with the terminal's CV link "Download Resume" (LINK-02).
+  - A Recycle Bin file answers on one click (a button); opening the bin finds "Dumpster diver".
+- `work-projects.spec.ts` is unchanged and runs in the page view only (ticket test 5). Running it in the desktop view: skipped. Its checks expand cards in place, which the desktop view replaces by design; the desktop side of the same IDs is in `desktop-apps.spec.ts`.
+- Test-only files outside the ticket's list, no assertion weakened: `desktop-taskbar.spec.ts` and `desktop-windows.spec.ts` read the icons by `id` and now expect all 8 apps in the menu and on the desk (SITE-04 acceptance 1 and 5).
+- NFR-01: the page's compressed script went from 167,036 to 167,975 bytes (+939: the three drawings in `Icon.tsx` and the terminal's open event ship with the page); CSS is 9,993 of the 12,288-byte cap.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

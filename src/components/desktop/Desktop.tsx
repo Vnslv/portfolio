@@ -2,26 +2,25 @@
 
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { deskIcons, stickyNote } from '../../content/desktop';
+import { DESK_APPS, deskIcons, stickyNote, type DeskAppId } from '../../content/desktop';
+import { projects } from '../../content/projects';
+import type { ReadyProject } from '../../content/types';
 import { findSecret } from '../../lib/secrets';
 import { setView } from '../../lib/view';
 import { DeskIcon } from '../Icon';
+import { OPEN_EVENT, Terminal, type OpenDetail } from '../Terminal';
+import { AppWindow, Controls, CvBody, ProjectBody, RecycleBody } from './Apps';
 import { DeskBar, Goodbye } from './DeskBar';
 import styles from './Desktop.module.css';
 import { PHONE_MAX, front, initial, place, reduce, shown, type View } from './windows';
 
 // ADR 0002, SITE-04: the desktop layer, loaded only in the desktop view. The server-rendered
 // section windows stay in the page in order; this layer shows, hides (with `hidden`), places and
-// stacks them, and adds the icons, the sticky note and the taskbar (DeskBar). It marks the page ready while mounted, and
+// stacks them, and adds the icons, the sticky note, the taskbar (DeskBar), and the desktop's own
+// windows (the apps and the project windows, in Apps). It marks the page ready while mounted, and
 // only then does the desktop layout apply; when it goes, every section is put back as it was.
 
 const WINDOW = 'main > section';
-// The title bar's buttons (SITE-04, design brief: _ , □ , ×, each with an accessible name).
-const CONTROLS = [
-  { action: 'minimize', name: 'Minimize', mark: '_' },
-  { action: 'maximize', name: 'Maximize', mark: '□' },
-  { action: 'close', name: 'Close', mark: '×' },
-] as const;
 const POP_MS = 400;
 // MOTION-03: a shaken window wobbles for 0.4 s. A shake is 4 turns of at least 12 px within 1.5 s.
 const WOBBLE_MS = 450;
@@ -31,22 +30,36 @@ const SHAKE_WITHIN_MS = 1500;
 // MOTION-01: the Awards window opens just after Intro.exe, well within 2 s.
 const AWARDS_AFTER_MS = 350;
 
+// A project's window (WORK-03). Only a ready project has one (WORK-06).
+const winOf = (projectId: string) => `${projectId}-window`;
+const readyProjects = projects.filter((p): p is ReadyProject => p.ready);
+const isApp = (id: string): id is DeskAppId => (DESK_APPS as readonly string[]).includes(id);
+
 const sectionEl = (id: string) => document.querySelector<HTMLElement>(`${WINDOW}#${id}`);
+const hashed = () =>
+  location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const barHeight = () =>
   document.querySelector('[data-desk-bar]')?.getBoundingClientRect().height ?? 0;
 
 export function Desktop() {
-  const [ids] = useState(() =>
+  // The page's section windows, then the desktop's own: the apps and the project windows.
+  const [sectionIds] = useState(() =>
     [...document.querySelectorAll<HTMLElement>(WINDOW)].map((el) => el.id).filter(Boolean),
   );
+  const [ids] = useState(() => [
+    ...sectionIds,
+    ...DESK_APPS,
+    ...readyProjects.map((p) => winOf(p.id)),
+  ]);
+  const [main] = useState(() => document.querySelector('main'));
   const [state, dispatch] = useReducer(reduce, ids, initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [off, setOff] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   // A slot for each window's buttons, right after its title, so they come first in its tab order.
   const [slots] = useState(() =>
-    ids.flatMap((id) => {
+    sectionIds.flatMap((id) => {
       const title = sectionEl(id)?.querySelector<HTMLElement>(':scope > h1, :scope > h2');
       if (!title) return [];
       const slot = document.createElement('div');
@@ -59,6 +72,8 @@ export function Desktop() {
   const openers = useRef(new Map<string, HTMLElement>());
   const pending = useRef<{ id: string; target?: string } | null>(null);
   const touch = useRef(false);
+  // Windows to pop once they are on screen (an app or project window renders when it opens).
+  const popping = useRef(new Set<string>());
   const live = useRef(state);
   useEffect(() => {
     live.current = state;
@@ -70,20 +85,13 @@ export function Desktop() {
     return { width: window.innerWidth, height: window.innerHeight - barHeight(), top };
   }, []);
 
-  const pop = (id: string) => {
-    const el = sectionEl(id);
-    if (!el) return;
-    el.setAttribute('data-pop', '');
-    window.setTimeout(() => el.removeAttribute('data-pop'), POP_MS);
-  };
-
   // Opening moves focus into the window, and closing gives it back to what opened it (NFR-04).
   const open = useCallback(
     (id: string, focus: { target?: string } | null, still = false) => {
       if (!ids.includes(id)) return;
       const was = live.current.wins[id];
       dispatch({ type: 'open', id, at: place(id, ids.indexOf(id), desk()) });
-      if (!still && (!was?.open || was.minimized)) pop(id);
+      if (!still && (!was?.open || was.minimized)) popping.current.add(id);
       if (focus) {
         const from = document.activeElement;
         if (from instanceof HTMLElement && !sectionEl(id)?.contains(from)) {
@@ -93,6 +101,25 @@ export function Desktop() {
       }
     },
     [ids, desk],
+  );
+
+  // WORK-04: what a link, the address or open <name> points at opens its window. A project opens
+  // its own window over the Work window; anything else in a section opens that section's window.
+  const openTarget = useCallback(
+    (target: Element | null) => {
+      if (!target) return false;
+      const project = target.closest('[data-project]')?.getAttribute('data-project');
+      if (project && ids.includes(winOf(project))) {
+        open('work', null);
+        open(winOf(project), {});
+        return true;
+      }
+      const section = target.closest<HTMLElement>(WINDOW);
+      if (!section) return false;
+      open(section.id, { target: target.id });
+      return true;
+    },
+    [ids, open],
   );
 
   const iconFor = (id: string) =>
@@ -147,16 +174,14 @@ export function Desktop() {
     // Intro.exe is readable from the first frame: it is simply there (MOTION-01).
     open('welcome', null, true);
     let timer = 0;
-    // On a phone a second window would cover Intro.exe, so only Intro opens.
+    // A window the address points at (WORK-04) opens last, in front; Awards then opens at once,
+    // behind it. On a phone a second window would cover Intro.exe, so only Intro opens.
+    const linked = hashed();
     if (window.innerWidth > PHONE_MAX) {
-      if (first) timer = window.setTimeout(() => open('awards', null), AWARDS_AFTER_MS);
+      if (first && !linked) timer = window.setTimeout(() => open('awards', null), AWARDS_AFTER_MS);
       else open('awards', null);
     }
-    const hashed = location.hash
-      ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
-      : null;
-    const section = hashed?.closest<HTMLElement>(WINDOW);
-    if (section && hashed) open(section.id, { target: hashed.id });
+    openTarget(linked);
 
     return () => {
       window.clearTimeout(timer);
@@ -171,10 +196,10 @@ export function Desktop() {
         el.classList.remove(styles.wobble ?? '');
       }
     };
-  }, [open, slots]);
+  }, [open, openTarget, slots]);
 
-  // The state, onto the section elements.
-  useEffect(() => {
+  // The state, onto the window elements, before the first paint of a newly opened one.
+  useLayoutEffect(() => {
     const inFront = front(state);
     for (const id of ids) {
       const el = sectionEl(id);
@@ -187,6 +212,10 @@ export function Desktop() {
       el.style.zIndex = String(state.order.indexOf(id) + 1);
       el.toggleAttribute('data-front', id === inFront);
       el.toggleAttribute('data-max', win.maximized);
+      if (popping.current.delete(id) && !el.hidden) {
+        el.setAttribute('data-pop', '');
+        window.setTimeout(() => el.removeAttribute('data-pop'), POP_MS);
+      }
     }
     const next = pending.current;
     if (!next) return;
@@ -205,8 +234,26 @@ export function Desktop() {
     const windowOf = (node: EventTarget | null) =>
       node instanceof Element ? node.closest<HTMLElement>(WINDOW) : null;
 
+    // WORK-03: in the Work window a project is a folder. A click selects it; a double click, or
+    // one activation by keyboard or touch, opens its window. The card never unfolds here.
+    const folderOf = (node: Element | null) => {
+      const summary = node?.closest('summary');
+      const id = summary?.closest('[data-project]')?.getAttribute('data-project');
+      return summary && id && windowOf(summary)?.id === 'work' ? { summary, id } : null;
+    };
+
     function onClick(event: MouseEvent) {
       const node = event.target instanceof Element ? event.target : null;
+      const folder = folderOf(node);
+      if (folder) {
+        event.preventDefault();
+        if (event.detail === 0 || touch.current) open(winOf(folder.id), {});
+        for (const s of document.querySelectorAll('#work summary[data-selected]')) {
+          s.removeAttribute('data-selected');
+        }
+        folder.summary.setAttribute('data-selected', '');
+        return;
+      }
       const button = node?.closest<HTMLElement>('[data-win-action]');
       const win = windowOf(button ?? null);
       if (button && win) {
@@ -223,9 +270,19 @@ export function Desktop() {
       // link, so the address and the project's own opening are unchanged (WORK-04).
       const link = node?.closest<HTMLAnchorElement>('a[href*="#"]');
       if (!link || link.pathname !== location.pathname) return;
-      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-      const section = target?.closest<HTMLElement>(WINDOW);
-      if (target && section) open(section.id, { target: target.id });
+      openTarget(document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    }
+
+    function onDouble(event: MouseEvent) {
+      const folder = folderOf(event.target instanceof Element ? event.target : null);
+      if (folder) open(winOf(folder.id), {});
+    }
+
+    // A link pasted or set on the open desktop (WORK-04), and open <name> from either terminal.
+    const onHash = () => openTarget(hashed());
+    function onOpen(event: Event) {
+      const { id } = (event as CustomEvent<OpenDetail>).detail;
+      if (openTarget(document.getElementById(id))) event.preventDefault();
     }
 
     function onKey(event: KeyboardEvent) {
@@ -240,6 +297,7 @@ export function Desktop() {
     }
 
     function onDown(event: PointerEvent) {
+      touch.current = event.pointerType === 'touch';
       const win = windowOf(event.target);
       if (!win) return;
       dispatch({ type: 'focus', id: win.id });
@@ -300,16 +358,22 @@ export function Desktop() {
     }
 
     document.addEventListener('click', onClick);
+    document.addEventListener('dblclick', onDouble);
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener(OPEN_EVENT, onOpen);
     document.addEventListener('keydown', onKey);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('pointerdown', onDown);
     return () => {
       document.removeEventListener('click', onClick);
+      document.removeEventListener('dblclick', onDouble);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener(OPEN_EVENT, onOpen);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [open, close, desk, tidy]);
+  }, [open, openTarget, close, desk, tidy]);
 
   // A single click selects an icon and a double click opens it; with the keyboard (Enter or
   // Space) and on touch, one activation opens it (design, Desktop view).
@@ -318,8 +382,37 @@ export function Desktop() {
     else setSelected(id);
   };
 
-  const titles = new Map(slots.map((s) => [s.id, s.title]));
+  const apps = deskIcons.filter((icon) => ids.includes(icon.id));
+  const titles = new Map<string, string>([
+    ...slots.map((s) => [s.id, s.title] as const),
+    ...apps.filter((a) => isApp(a.id)).map((a) => [a.id, a.label] as const),
+    ...readyProjects.map((p) => [winOf(p.id), p.name] as const),
+  ]);
   const inFront = front(state);
+
+  // The desktop's own windows, while open, as sections of the page's main (so they are placed,
+  // stacked and dragged as the section windows are).
+  const own = (id: string) => {
+    const max = !!state.wins[id]?.maximized;
+    const title = titles.get(id) ?? id;
+    const app = apps.find((a) => a.id === id);
+    if (app && isApp(app.id)) {
+      const body =
+        app.id === 'terminal' ? <Terminal /> : app.id === 'cv' ? <CvBody /> : <RecycleBody />;
+      return (
+        <AppWindow id={id} title={title} icon={app.icon} maximized={max}>
+          {body}
+        </AppWindow>
+      );
+    }
+    const project = readyProjects.find((p) => winOf(p.id) === id);
+    if (!project) return null;
+    return (
+      <AppWindow id={id} title={title} icon="folder" maximized={max}>
+        <ProjectBody project={project} close={() => close(id)} />
+      </AppWindow>
+    );
+  };
 
   return (
     <>
@@ -327,7 +420,7 @@ export function Desktop() {
         tasks={ids
           .filter((id) => state.wins[id]?.open)
           .map((id) => ({ id, title: titles.get(id) ?? id, front: id === inFront }))}
-        apps={deskIcons.filter((icon) => ids.includes(icon.section))}
+        apps={apps}
         menuButton={menuButton}
         onTask={task}
         onApp={(id) => open(id, {})}
@@ -336,45 +429,32 @@ export function Desktop() {
       />
       {off && <Goodbye onRestart={restart} />}
       {slots.map(({ id, title, slot }) =>
-        createPortal(
-          CONTROLS.map((c) => (
-            <button
-              key={c.action}
-              type="button"
-              className="button"
-              data-win-action={c.action}
-              aria-label={`${c.name} ${title}`}
-              aria-pressed={c.action === 'maximize' ? !!state.wins[id]?.maximized : undefined}
-            >
-              <span aria-hidden="true">{c.mark}</span>
-            </button>
-          )),
-          slot,
-          id,
-        ),
+        createPortal(<Controls title={title} maximized={!!state.wins[id]?.maximized} />, slot, id),
       )}
+      {main &&
+        ids
+          .filter((id) => !sectionIds.includes(id) && state.wins[id]?.open)
+          .map((id) => createPortal(own(id), main, id))}
       <nav aria-label="Desktop">
         <ul ref={icons} className={styles.icons}>
-          {deskIcons
-            .filter((icon) => ids.includes(icon.section))
-            .map((icon) => (
-              <li key={icon.section}>
-                <button
-                  type="button"
-                  className={styles.icon}
-                  data-desk-icon={icon.section}
-                  data-selected={selected === icon.section ? '' : undefined}
-                  onPointerDown={(e) => {
-                    touch.current = e.pointerType === 'touch';
-                  }}
-                  onClick={(e) => iconClick(icon.section, e.detail === 0)}
-                  onDoubleClick={() => open(icon.section, {})}
-                >
-                  <DeskIcon name={icon.icon} />
-                  <span>{icon.label}</span>
-                </button>
-              </li>
-            ))}
+          {apps.map((icon) => (
+            <li key={icon.id}>
+              <button
+                type="button"
+                className={styles.icon}
+                data-desk-icon={icon.id}
+                data-selected={selected === icon.id ? '' : undefined}
+                onPointerDown={(e) => {
+                  touch.current = e.pointerType === 'touch';
+                }}
+                onClick={(e) => iconClick(icon.id, e.detail === 0)}
+                onDoubleClick={() => open(icon.id, {})}
+              >
+                <DeskIcon name={icon.icon} />
+                <span>{icon.label}</span>
+              </button>
+            </li>
+          ))}
         </ul>
       </nav>
       <aside className={styles.sticky} data-sticky="" aria-label="Sticky note">

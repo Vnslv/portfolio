@@ -43,9 +43,18 @@ function openLink(id: string, project: boolean) {
   target?.scrollIntoView();
 }
 
+// The desktop listens for this and opens the window, cancelling the event; in the page view nobody
+// does, and the link opens as on the page.
+export const OPEN_EVENT = 'vonn:open';
+export type OpenDetail = { id: string; project: boolean };
+
 function act(action: Action | undefined) {
   if (!action) return;
-  if (action.kind === 'open') openLink(action.id, action.project);
+  if (action.kind === 'open') {
+    const detail: OpenDetail = { id: action.id, project: action.project };
+    const event = new CustomEvent(OPEN_EVENT, { detail, cancelable: true });
+    if (window.dispatchEvent(event)) openLink(action.id, action.project);
+  }
   // The theme toggle's own button, so its label and the stored choice change as with a click.
   if (action.kind === 'theme') {
     document.querySelector<HTMLButtonElement>('[data-theme-slot] button')?.click();

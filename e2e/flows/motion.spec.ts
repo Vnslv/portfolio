@@ -12,9 +12,10 @@ const SIZES = [{ width: 320, height: 568 }, phone, desktop];
 const NAMES = ['alunsina', 'heronpay', 'ehanda', 'idiya', 'umak-kalinga'];
 const SOFTWARE = 'Software development';
 const MANAGEMENT = 'Project management';
-// The cap on all of the page's CSS, compressed: 10 KB through plan 02 (owner, 2026-12-04; it was
-// 3922 + 3072 bytes in plan 01), and the lead's cap on the inline script before the first paint.
-const CSS_CAP = 10 * 1024;
+// The cap on all of the page's CSS, compressed: 12 KB through plan 02 (owner, 2026-12-05, for
+// T09's desktop apps; 10 KB from 2026-12-04; 3922 + 3072 bytes in plan 01), and the lead's cap on
+// the inline script before the first paint.
+const CSS_CAP = 12 * 1024;
 const SCRIPT_CAP = 400;
 
 const idle = (page: Page, ms: number) =>

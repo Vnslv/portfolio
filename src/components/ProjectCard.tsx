@@ -50,10 +50,21 @@ function ProjectPicture({ image }: { image: ProjectImage }) {
   );
 }
 
-type DetailsProps = { project: ReadyProject; enhanced: boolean; onClose: () => void };
+type DetailsProps = {
+  project: ReadyProject;
+  enhanced: boolean;
+  onClose: () => void;
+  // In a desktop project window, Close closes that window instead of folding the card.
+  closeWindow?: () => void;
+};
 
-function Details({ project, enhanced, onClose }: DetailsProps) {
+// WORK-03: the same details on the page and, in the desktop view, in the project's own window.
+export function Details({ project, enhanced, onClose, closeWindow }: DetailsProps) {
   function close(button: HTMLButtonElement) {
+    if (closeWindow) {
+      closeWindow();
+      return;
+    }
     // The panel is inside the card's details element, or beside it on a card with a badge.
     const details = button.closest('li')?.querySelector('details');
     if (!details) return;
