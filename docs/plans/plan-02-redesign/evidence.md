@@ -16,3 +16,9 @@ Observed results only, never expected. A skipped check says "skipped" and why.
 | 2026-12-04 | T02 | `PORT=3100 pnpm exec playwright test` (before fixes) | 4 failed, 470 passed: motion warning filter; page CSS 7352 gzip bytes over the 6994 cap (two tests); role-filter focus race in quality-gate. Owner set the cap to 10 KB (plan Round 3) | PLAY-02, NFR-01 |
 | 2026-12-04 | T02 | `PORT=3100 pnpm exec playwright test` | 474 passed (2.3m), 0 failed; page sizes gzip css 7352, js 159628, html 13630 | PLAY-02, NFR-04, NFR-08 |
 | 2026-12-04 | T02 | `pnpm check` | Exit 0: format clean; lint 0 errors, 22 warnings (conditional-in-test); typecheck clean; 153 unit tests passed, coverage 90.8% statements; build compiled. NFR-09: no dependency added | PLAY-02, NFR-09 |
+| 2026-12-04 | T03 red | `pnpm vitest run src/lib/terminal.test.ts` | Failed: `../content/terminal` did not exist (no tests ran) | PLAY-01 |
+| 2026-12-04 | T03 green | `pnpm vitest run src/lib/terminal.test.ts` | 13 passed | PLAY-01, PLAY-02 |
+| 2026-12-04 | T03 red | `pnpm build`, `PORT=3100 pnpm exec playwright test play-terminal` | 9 failed: no terminal in the intro | PLAY-01 |
+| 2026-12-04 | T03 | `pnpm check`, `PORT=3100 pnpm exec playwright test` (before fix) | Unit: `Intro.test.tsx` failed (3 paragraphs, expected 2); E2E: 2 failed, 481 passed (`site-shell` intro reading order). Fixed by rendering terminal lines as `div`s; those tests unchanged | PLAY-01 |
+| 2026-12-04 | T03 | `PORT=3100 pnpm exec playwright test` | 483 passed (2.4m), 0 failed; page sizes gzip css 7735, js 163377, html 13873 | PLAY-01, PLAY-02, NFR-04 |
+| 2026-12-04 | T03 | `pnpm check` | Exit 0: format clean; lint 0 errors, 22 warnings; typecheck clean; 166 unit tests passed, coverage 92.69% statements (`terminal.ts` 100%); build compiled. NFR-09: no dependency added | PLAY-01, NFR-09 |
