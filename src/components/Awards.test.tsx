@@ -112,8 +112,43 @@ describe('Awards (AWARD-01, AWARD-03)', () => {
   });
 });
 
+describe('the trophy shelf (AWARD-04)', () => {
+  const html = renderToStaticMarkup(<Awards awards={[full, bare]} />);
+  const shelf = html.slice(
+    html.indexOf('data-shelf'),
+    html.indexOf('</div>', html.indexOf('data-plank')),
+  );
+  const trophies = [...shelf.matchAll(/<button[^>]*>.*?<\/button>/g)].map((m) => m[0]);
+
+  it('has one trophy per award, in the list order, before the list', () => {
+    expect(trophies).toHaveLength(2);
+    expect(html.indexOf('data-shelf')).toBeLessThan(html.indexOf('id="award-fixture-hack-one"'));
+  });
+
+  it('is a cup for a champion and a medal for any other placement', () => {
+    expect(trophies[0]).toContain('data-trophy="cup"');
+    expect(trophies[1]).toContain('data-trophy="medal"');
+  });
+
+  it('labels each trophy with its placement and hackathon, as text', () => {
+    expect(trophies[0]).toMatch(/>Champion<.*>Fixture Hack One</);
+    expect(trophies[1]).toMatch(/>Top 10<.*>Fixture Hack Two</);
+    // The drawing is decoration; the text is the name.
+    expect(trophies[0]).toContain('aria-hidden="true"');
+    expect(trophies[0]).toContain('aria-pressed="false"');
+  });
+
+  it('keeps every award fact on the page without a click', () => {
+    const one = item(html, 'award-fixture-hack-one');
+    expect(one).toContain('Champion, Fixture Hack One');
+    expect(one).toContain('Project: Fixture Project');
+    expect(one).not.toContain('data-highlight');
+  });
+});
+
 describe('with no award to show (AWARD-01 acceptance 4)', () => {
   it('renders no section', () => {
+    // No section, so no shelf either.
     expect(renderToStaticMarkup(<Awards awards={[]} />)).toBe('');
     expect(renderToStaticMarkup(<Awards awards={[{ hackathon: 'H', placement: ' ' }]} />)).toBe('');
   });

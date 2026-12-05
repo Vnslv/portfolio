@@ -125,3 +125,9 @@
     min-height: 156px;
   }
 }
+
+/* The award its trophy highlighted (AWARD-04): an outline, so nothing moves. */
+.award[data-highlight] {
+  outline: 3px solid var(--title);
+  outline-offset: 4px;
+}
