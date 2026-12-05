@@ -14,6 +14,15 @@
 - PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07 and launch move to plan 03, after the redesign; plan 01 had deferred them to plan 02 (owner).
 - Order: page-view pieces first (T01 to T05), then the views and the desktop (T06 to T09), then the quality gate (T10). Every ticket touches shared components, so tickets run one at a time, in order (planner).
 - All tickets go to the builder; none is mechanical (planner, per `docs/model-routing.md`).
+
+### Round 2 (2026-12-04, during T01)
+
+- The page-view taskbar overflowed with the sound toggle (13 px at 390 px, 25 px at 640 px). Owner chose: drop the Menu button from 640 px, where every section has its own button; below 640 px the current section's name shortens with an ellipsis (owner). Design brief Rules updated.
+- Taskbar tests updated for the sound toggle and the owner's Menu change (builder, test-only files for the taskbar): `taskbar-focus.spec.ts` waits for two script-mounted buttons; `site-shell.spec.ts` finds the theme button by name, expects Sound in the bar and no Menu from 640 px, measures free room before the toggles, and accepts the ellipsis on the section name only; `motion.spec.ts` leaves the sound toggle's own storage warning out of motion's warnings, as it already did for the theme.
+- Below 640 px the section name's side padding is 4 px instead of 10 px so the bar fits at 320 px (builder).
+
+### Earlier decisions
+
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
 
 ## Design Spec

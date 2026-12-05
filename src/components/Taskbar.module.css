@@ -68,9 +68,21 @@ html:has(.bar) {
   display: none;
 }
 
+/* Below 640 px it gives way first, shortening with an ellipsis, so the bar never spills (owner,
+   2026-12-04, PLAY-03). */
 .now {
-  padding: 0 10px;
+  padding: 0 4px;
   color: var(--text);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sound toggle takes the free space, so the theme toggle sits right beside it, last (PLAY-03). */
+.bar [data-sound-slot] + [data-theme-slot] {
+  margin-left: 0;
 }
 
 @media (min-width: 640px) {
@@ -84,6 +96,9 @@ html:has(.bar) {
     display: inline-flex;
   }
 
+  /* Every section has its own button from here, so the Menu only repeated them; its room goes to
+     the sound toggle (owner, 2026-12-04, PLAY-03). */
+  .bar .menu,
   .bar .now {
     display: none;
   }
@@ -97,10 +112,6 @@ html:has(.bar) {
 @media (min-width: 900px) {
   .bar :global(.button) {
     padding: 4px 12px;
-  }
-
-  .bar .menu {
-    display: none;
   }
 
   .bar .section svg {

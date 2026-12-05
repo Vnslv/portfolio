@@ -495,9 +495,14 @@ test.describe('MOTION-01 the opening', () => {
         await expect.poll(async () => (await ofKind(page, 'window')).length).toBe(opened);
         await page.locator('#awards li').first().scrollIntoViewIfNeeded();
         await expect.poll(async () => (await ofKind(page, 'confetti')).length).toBeGreaterThan(0);
-        // The theme's own warning is older than this ticket; motion adds its one and no error.
+        // The theme's and the sound toggle's (PLAY-03) own warnings are not motion's; motion adds
+        // its one and no error.
         await expect
-          .poll(() => said.filter((m) => !m.startsWith('warning: theme:')))
+          .poll(() =>
+            said.filter(
+              (m) => !m.startsWith('warning: theme:') && !m.startsWith('warning: sound:'),
+            ),
+          )
           .toEqual([STORE_WARNING]);
       }
     });
