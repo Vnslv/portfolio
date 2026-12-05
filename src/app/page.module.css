@@ -98,7 +98,9 @@
   left: var(--x);
   top: var(--y);
   width: var(--w);
-  max-height: calc(100dvh - var(--bar) - var(--y) - 8px);
+  /* Set where the window opens and kept while it moves, so dragging never resizes it (owner
+     report, 2026-12-05); at most the desk. */
+  max-height: min(var(--h, 100dvh), calc(100dvh - var(--bar) - 16px));
   display: flex;
   flex-direction: column;
   animation: none;
@@ -143,4 +145,18 @@
 
 :global(html[data-view='desktop']) .desk :global([data-boot]) {
   display: none;
+}
+
+/* NFR-01 (owner, 2026-12-05): in the desktop view the home page stays unseen, though laid out,
+   until the desktop marks ready, so it never jumps from the page layout into the desktop one. If
+   the desktop never gets ready, the page layout shows after 2 s. Without script no view is set. */
+:global(html[data-view='desktop']:not([data-desktop-ready])) .home {
+  visibility: hidden;
+  animation: reveal 0s 2s forwards;
+}
+
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
 }

@@ -16,6 +16,7 @@
     "test": "vitest run --coverage",
     "build": "next build",
     "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun && lhci autorun --config=lighthouserc.desktop.json",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

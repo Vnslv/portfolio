@@ -50,6 +50,8 @@ jobs:
       - run: node scripts/check-docs.mjs .
       - run: node scripts/check-context.mjs
       - run: node scripts/check-e2e-size.mjs
+      # NFR-09: runtime dependencies stay next, react and react-dom.
+      - run: node scripts/check-deps.mjs
 
   pr-title:
     runs-on: ubuntu-latest
@@ -119,7 +121,8 @@ jobs:
         with:
           fail-on-severity: high
 
-  # Page-speed budget from the PRD's NFR- IDs, set in lighthouserc.json (see docs/standards/stack.md).
+  # Page-speed budget from the PRD's NFR- IDs (NFR-01): phones in the page view (lighthouserc.json)
+  # and desktop settings in the desktop view (lighthouserc.desktop.json); see docs/standards/stack.md.
   lighthouse:
     needs: detect
     if: needs.detect.outputs.has_app == 'true'
@@ -137,6 +140,9 @@ jobs:
       - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
         with:
           configPath: ./lighthouserc.json
+      - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+        with:
+          configPath: ./lighthouserc.desktop.json
 
   # License check: off by default. Uncomment and list allowed licenses to enable.
   # license:

@@ -206,6 +206,49 @@ test.describe('SITE-04 desktop windows', () => {
     }
   });
 
+  // Owner report (2026-12-05): dragging changed a window's size, and after the screen shrank
+  // windows sat off screen with their content cut.
+  test('dragging a window keeps its size; after the screen shrinks every title bar is on screen', async ({
+    page,
+  }) => {
+    await openDesktop(page);
+    const size = async () => {
+      const b = (await win(page, 'awards').boundingBox())!;
+      return { w: Math.round(b.width), h: Math.round(b.height) };
+    };
+    // Measured once the window has finished popping in (its scale-up animation).
+    await expect
+      .poll(() => win(page, 'awards').evaluate((el) => el.getAnimations().length))
+      .toBe(0);
+    const before = await size();
+    for (const dy of [-200, 280]) {
+      const grip = (await win(page, 'awards').locator(':scope > h2').boundingBox())!;
+      await page.mouse.move(grip.x + 60, grip.y + grip.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(grip.x + 60, grip.y + grip.height / 2 + dy, { steps: 6 });
+      await page.mouse.up();
+      expect(await size()).toEqual(before);
+    }
+    await page.setViewportSize({ width: 1000, height: 600 });
+    const bar = await page
+      .locator('[data-desk-bar]')
+      .evaluate((el) => el.getBoundingClientRect().top);
+    await expect
+      .poll(() =>
+        page
+          .locator('main > section:not([hidden]) > h2, main > section:not([hidden]) > h1')
+          .evaluateAll(
+            (titles, limit) =>
+              titles.every((t) => {
+                const r = t.getBoundingClientRect();
+                return r.left >= 0 && r.top >= 0 && r.right <= 1000 && r.bottom <= limit;
+              }),
+            bar,
+          ),
+      )
+      .toBe(true);
+  });
+
   test('accessibility: no axe violations with windows open, in both themes', async ({ page }) => {
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
