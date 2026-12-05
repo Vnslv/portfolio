@@ -237,7 +237,9 @@ test.describe('SITE-01, SITE-02 page shell', () => {
           await expect(barLink(page, label)).toBeFocused();
         }
         await page.keyboard.press('Tab');
-        await expect(bar(page).getByRole('button', { name: 'Sound' })).toBeFocused();
+        await expect(
+          bar(page).getByRole('button', { name: 'Sound on', exact: true }),
+        ).toBeFocused();
         // From 1000 px the view switch comes next; these flows run in the page view (config).
         if (width >= 1000) {
           await page.keyboard.press('Tab');
