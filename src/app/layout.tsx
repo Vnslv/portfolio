@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IBM_Plex_Sans, Pixelify_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { analyticsScript } from '@/lib/analytics';
+import { sentryScripts } from '@/lib/sentry';
 import { SITE_TITLE } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
 import { viewInitScript } from '@/lib/view';
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
 // keeps the component from logging it again.
 // NFR-06, ADR 0003: read when the page is built; only a build on Vercel gets the tag.
 const analytics = analyticsScript({ VERCEL: process.env.VERCEL });
+// NFR-05, ADR 0003: Sentry only when the build has its public loader address.
+const sentry = sentryScripts(process.env.NEXT_PUBLIC_SENTRY_LOADER_URL);
 
 const openingScript = `(function(){var d=document.documentElement;try{if(sessionStorage.getItem('opening'))return}catch(e){console.warn('motion: session storage is blocked, so the opening and confetti play on each load');d.setAttribute('data-storage-warned','')}d.setAttribute('data-opening','')})()`;
 
@@ -50,6 +53,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: viewInitScript }} />
         {/* NFR-06, ADR 0003: Vercel Web Analytics, page views only. */}
         {analytics ? <script src={analytics.src} defer={analytics.defer} /> : null}
+        {/* NFR-05, ADR 0003: the setup (a constant string from src/lib/sentry.ts) must run before the loader. */}
+        {sentry ? <script dangerouslySetInnerHTML={{ __html: sentry.setup }} /> : null}
+        {sentry ? (
+          <script
+            src={sentry.loader.src}
+            crossOrigin={sentry.loader.crossOrigin}
+            defer={sentry.loader.defer}
+          />
+        ) : null}
       </head>
       <body>{children}</body>
     </html>
