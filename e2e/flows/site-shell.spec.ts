@@ -172,7 +172,9 @@ test.describe('SITE-01, SITE-02 page shell', () => {
         await expect(bar(page).locator('details')).toBeHidden();
         // The text that names the current section (a direct child span) is hidden from 900 px.
         await expect(
-          bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+          bar(page).locator(
+            ':scope > span:not([data-theme-slot]):not([data-sound-slot]):not([data-view-slot])',
+          ),
         ).toBeHidden();
         for (const [i, id] of IDS.entries()) {
           const link = barLink(page, LABELS[i] ?? '');
@@ -236,6 +238,11 @@ test.describe('SITE-01, SITE-02 page shell', () => {
         }
         await page.keyboard.press('Tab');
         await expect(bar(page).getByRole('button', { name: 'Sound' })).toBeFocused();
+        // From 1000 px the view switch comes next; the desktop view opens from 900 px (SITE-01).
+        if (width >= 1000) {
+          await page.keyboard.press('Tab');
+          await expect(bar(page).getByRole('button', { name: 'View as page' })).toBeFocused();
+        }
         await page.keyboard.press('Tab');
         await expect(themeButton(page)).toBeFocused();
         await barLink(page, 'Links').focus();
@@ -322,7 +329,9 @@ test.describe('SITE-01, SITE-02 page shell', () => {
       await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
       await expect(bar(page).locator('summary')).toBeVisible();
       await expect(
-        bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+        bar(page).locator(
+          ':scope > span:not([data-theme-slot]):not([data-sound-slot]):not([data-view-slot])',
+        ),
       ).toBeVisible();
       await expect(bar(page).locator('a.button:visible')).toHaveCount(0);
     });
@@ -338,7 +347,9 @@ test.describe('SITE-01, SITE-02 page shell', () => {
       await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(0);
       await expect(bar(page).locator('summary')).toBeHidden();
       await expect(
-        bar(page).locator(':scope > span:not([data-theme-slot]):not([data-sound-slot])'),
+        bar(page).locator(
+          ':scope > span:not([data-theme-slot]):not([data-sound-slot]):not([data-view-slot])',
+        ),
       ).toBeHidden();
       for (const label of LABELS) {
         await expect(barLink(page, label)).toBeVisible();
@@ -498,6 +509,8 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
   const NARROW = ['Menu', 'Projects', 'Sound', 'Dark theme'];
   const MIDDLE = [...LABELS, 'Sound', 'Dark theme'];
   const WIDE = [...LABELS, 'Sound', 'Dark theme'];
+  // From 1000 px the view switch sits between them; the desktop view opens from 900 px (SITE-01).
+  const WIDEST = [...LABELS, 'Sound', 'View as page', 'Dark theme'];
   for (const [width, shown] of [
     [320, NARROW],
     [390, NARROW],
@@ -505,7 +518,9 @@ test.describe('SITE-01, SITE-02 the owner words and the name Projects', () => {
     [640, MIDDLE],
     [899, MIDDLE],
     [900, WIDE],
-    [1280, WIDE],
+    [999, WIDE],
+    [1000, WIDEST],
+    [1280, WIDEST],
   ] as const) {
     test(`the bar fits on one row, inside the screen, at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

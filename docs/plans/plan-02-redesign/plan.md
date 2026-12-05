@@ -55,6 +55,18 @@
 - Test-only changes outside the file list: `motion.spec.ts` counts the poppable sky as the sky (its drift is the sky's, already exempt in MOTION-03) and expects both drifting layers with the same timing; `Motion.test.tsx` compares the startup box's markup on its own and still checks the whole output, sky included, for sections, headings and controls.
 - NFR-01: the page's compressed script grew from 164,445 to 165,413 bytes (+968); its CSS is 8,499 of the 10,240-byte cap.
 
+### Round 7 (2026-12-04, during T06)
+
+- Page-view switch placement (owner): "Try the desktop" sits beside Resume in the intro at every width, and in the page taskbar between Sound and the theme toggle from 1000 px only. At 900 px the bar is already full (measured: the switch squeezed the buttons by 1.5 px), so 900 to 999 px switch from the intro, like phones. The design's "page view's taskbar" placement is narrowed accordingly.
+- Terminal wording (owner): `desktop` answers "Desktop view" and `page` answers "Page view", the view now in force, like `theme`. In `src/lib/view.ts` (`viewName`), beside the switch labels.
+- Builder calls:
+  - `data-view` is set by a head script from the saved choice (local storage key `view`), else the width (900 px); a blocked store follows the width and warns once. Resizing never switches; links never save a view.
+  - The switch is sized by invisible copies of both labels, like the sound toggle, so it never shifts; without JavaScript only those copies are there. It is not shown on the not-found page, which has no desktop view.
+  - `DesktopLayer` (in `ViewSwitch.tsx`) imports `desktop/Desktop.tsx` only while the view is desktop; a failed import is logged ("view: the desktop view failed to load, so the page view stays") and the page view stays. `Desktop` sets `data-desktop-ready` while mounted and removes it when the visitor switches to the page view.
+- Outside the file list: `Terminal.tsx` runs the new `view` action (one line; the commands cannot switch views otherwise).
+- Test-only changes outside the file list: `play-terminal.spec.ts` expects `desktop` and `page` in help (PLAY-01); `site-shell.spec.ts` and `taskbar-focus.spec.ts` expect the switch in the bar from 1000 px (items, keyboard order, button count; not on the not-found page); `motion.spec.ts` leaves the switch's invisible label copies out of its hidden-text check and the view's storage warning out of motion's warnings, and the durations test now hovers a Tools piece so its hop always happens and is counted (a piece could slide under the still pointer while scrolling, failing 1 run in 6).
+- NFR-01: the page's compressed script grew from 165,413 to 166,871 bytes (+1,458); CSS is 9,074 of the 10,240-byte cap. The desktop layer is its own chunk, requested only in the desktop view.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.

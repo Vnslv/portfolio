@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { SoundToggle } from './SoundToggle';
 import styles from './Taskbar.module.css';
 import { ThemeToggle } from './ThemeToggle';
+import { ViewSwitch } from './ViewSwitch';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('scroll', onChange, { passive: true });
@@ -105,6 +106,8 @@ export function Taskbar({
       ))}
       <span className={styles.now}>{label}</span>
       <SoundToggle />
+      {/* Only on the page with the sections: there is no desktop view of the others (SITE-01). */}
+      {!hrefBase && <ViewSwitch inBar />}
       <ThemeToggle />
     </nav>
   );
