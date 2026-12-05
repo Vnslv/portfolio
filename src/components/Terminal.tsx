@@ -13,6 +13,7 @@ import { findSecret } from '../lib/secrets';
 import { playSound, setSoundEnabled, soundEnabled } from '../lib/sound';
 import { run, type Action, type Line } from '../lib/terminal';
 import { isTheme, resolveTheme, type Theme } from '../lib/theme';
+import { screenConfetti } from './Motion';
 import styles from './Terminal.module.css';
 
 type Entry = { id: number; command: string; lines: Line[] };
@@ -88,6 +89,8 @@ export function Terminal() {
     else setEntries((all) => [...all, { id: nextId.current++, command, lines: answer.lines }]);
     act(answer.action);
     answer.secrets.forEach(findSecret);
+    // sudo hire vonn throws confetti (MOTION-02; owner, 2026-12-04, moved from T03 to T05).
+    if (answer.secrets.includes('sudo')) screenConfetti();
   }
 
   function recall(event: KeyboardEvent<HTMLInputElement>) {

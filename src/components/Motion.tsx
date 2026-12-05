@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Eggs } from './Eggs';
 import styles from './Motion.module.css';
 
 // The windows after Welcome, and the award and project rows.
@@ -67,6 +68,21 @@ function confetti(host: HTMLElement): HTMLElement {
 export function confettiBurst(host: HTMLElement): void {
   if (!moving()) return;
   const layer = confetti(host);
+  window.setTimeout(() => layer.remove(), 500);
+}
+
+// A burst over the whole screen, for typing "vonn" and for sudo hire vonn (PLAY-04, PLAY-01); none
+// with reduced motion set (MOTION-02). The confetti sits in a fixed layer that takes no clicks.
+export function screenConfetti(): void {
+  if (!moving()) return;
+  const layer = document.createElement('div');
+  layer.className = styles.screen ?? '';
+  layer.setAttribute('data-screen-confetti', '');
+  layer.setAttribute('aria-hidden', 'true');
+  const inner = document.createElement('div');
+  layer.append(inner);
+  document.body.append(layer);
+  confetti(inner);
   window.setTimeout(() => layer.remove(), 500);
 }
 
@@ -148,11 +164,14 @@ export function Motion() {
   }, []);
 
   return (
-    <div className={styles.boot} aria-hidden="true" data-boot="">
-      Starting
-      <span className={styles.bar}>
-        <span className={styles.fill} />
-      </span>
-    </div>
+    <>
+      <div className={styles.boot} aria-hidden="true" data-boot="">
+        Starting
+        <span className={styles.bar}>
+          <span className={styles.fill} />
+        </span>
+      </div>
+      <Eggs />
+    </>
   );
 }

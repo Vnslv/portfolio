@@ -4,7 +4,9 @@ import { Motion } from './Motion';
 import styles from './Motion.module.css';
 
 describe('Motion: the startup box (MOTION-01, T14 ticket)', () => {
-  const html = renderToStaticMarkup(<Motion />);
+  // The startup box, without the poppable sky that follows it (PLAY-04).
+  const all = renderToStaticMarkup(<Motion />);
+  const html = all.slice(0, all.indexOf('</div>') + '</div>'.length);
 
   it('is one "Starting" line with its bar, hidden from assistive technology', () => {
     expect(html).toMatch(/^<div[^>]*aria-hidden="true"/);
@@ -15,9 +17,14 @@ describe('Motion: the startup box (MOTION-01, T14 ticket)', () => {
     );
   });
 
+  it('is followed by the poppable sky, hidden from assistive technology', () => {
+    expect(all.slice(html.length)).toMatch(/^<div[^>]*data-sky=""[^>]*aria-hidden="true"/);
+  });
+
   it('adds no section, heading or control to the page', () => {
-    expect(html).not.toMatch(/<(section|h[1-6]|a|button|input|dialog)[ >]/);
-    expect(html).not.toContain('tabindex');
-    expect(html).not.toContain('role=');
+    // All of it, the sky included.
+    expect(all).not.toMatch(/<(section|h[1-6]|a|button|input|dialog)[ >]/);
+    expect(all).not.toContain('tabindex');
+    expect(all).not.toContain('role=');
   });
 });
