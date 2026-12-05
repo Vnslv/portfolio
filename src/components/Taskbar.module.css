@@ -128,3 +128,9 @@ html:has(.bar) {
     outline-color: var(--titleText);
   }
 }
+
+/* SITE-04: in the ready desktop view the desktop draws its own taskbar (desktop/DeskBar), so this
+   one steps aside; if the desktop never gets ready, this one stays. */
+:global(html[data-desktop-ready]) .bar {
+  display: none;
+}

@@ -101,11 +101,16 @@ test.describe('PLAY-03 sound', () => {
       }),
     );
     await page.goto('/');
+    // With storage blocked the saved page view cannot be read, so 1280 px opens the desktop view
+    // (SITE-01), whose own taskbar takes over once ready (SITE-04): wait for it before clicking.
+    const ready = page.locator('html[data-desktop-ready]');
+    await expect(ready).toHaveCount(1, { timeout: 10_000 });
     await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
     await sound(page).click();
     await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
     expect(warnings.filter((w) => w.includes('sound:'))).toEqual([BLOCKED, NOT_SAVED]);
     await page.reload();
+    await expect(ready).toHaveCount(1, { timeout: 10_000 });
     await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
   });
 

@@ -77,12 +77,15 @@ test.describe('SITE-01 two views', () => {
     await page.goto('/');
     expect(await view(page)).toBe('desktop');
     await expect.poll(() => ready(page)).toBe(true);
-    const barSwitch = page.locator('nav [data-view-slot] button');
-    await expect(barSwitch).toHaveText('View as page');
-    await barSwitch.click();
+    // The desktop's own taskbar has View as page (SITE-04); back in the page view, the page's
+    // taskbar has the switch again.
+    await page
+      .getByRole('navigation', { name: 'Taskbar' })
+      .getByRole('button', { name: 'View as page' })
+      .click();
     expect(await view(page)).toBe('page');
     await expect.poll(() => ready(page)).toBe(false);
-    await expect(barSwitch).toHaveText('Try the desktop');
+    await expect(page.locator('nav [data-view-slot] button')).toHaveText('Try the desktop');
     await expect(introSwitch(page)).toHaveText('Try the desktop');
     expect(await saved(page)).toBe('page');
     await page.reload();
@@ -115,7 +118,8 @@ test.describe('SITE-01 two views', () => {
     // In the desktop view the Awards window overlaps the intro, so its link is used by keyboard.
     await page.locator('#welcome a[href="#work"]').focus();
     await page.keyboard.press('Enter');
-    await page.getByRole('navigation').getByRole('link', { name: 'Links', exact: true }).click();
+    // The desktop's taskbar has window buttons, not section links (SITE-04), so the intro's link
+    // is the link used here.
     expect(await view(page)).toBe('desktop');
     expect(await saved(page)).toBeNull();
   });

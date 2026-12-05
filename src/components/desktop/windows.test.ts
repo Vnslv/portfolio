@@ -82,6 +82,26 @@ describe('windows', () => {
     expect(s.wins['work'].y).toBeLessThanOrEqual(800 - 40);
   });
 
+  // SITE-04 acceptance 6: Tidy windows (or a shake) minimizes every window but the one kept.
+  it('tidy minimizes every shown window but the one kept, which comes to the front', () => {
+    const s = run(
+      start(),
+      { type: 'open', id: 'welcome' },
+      { type: 'open', id: 'awards' },
+      { type: 'open', id: 'work' },
+      { type: 'tidy', id: 'awards' },
+    );
+    expect(ids.filter((id) => shown(s, id))).toEqual(['awards']);
+    expect(front(s)).toBe('awards');
+    expect(s.wins['welcome']).toMatchObject({ open: true, minimized: true });
+    expect(s.wins['work']).toMatchObject({ open: true, minimized: true });
+  });
+
+  it('reset closes everything, for a restart after shutting down', () => {
+    const s = run(start(), { type: 'open', id: 'welcome' }, { type: 'reset', id: 'welcome' });
+    expect(s).toEqual(start());
+  });
+
   it('unknown ids change nothing', () => {
     const s = start();
     expect(reduce(s, { type: 'open', id: 'nope' })).toBe(s);

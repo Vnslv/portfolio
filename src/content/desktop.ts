@@ -18,3 +18,21 @@ export const stickyNote = {
   hurry: 'In a hurry?',
   switchLabel: 'View as page',
 } as const;
+
+// The taskbar's menu (design, Desktop view; approved board): the VonnOS button, the strip and the
+// two actions after the apps.
+export const deskMenu = {
+  button: 'VonnOS',
+  strip: 'VonnOS 26',
+  tidy: 'Tidy windows',
+  shutDown: 'Shut down...',
+} as const;
+
+// The goodbye screen, in the PRD's words (SITE-04).
+export const shutDown = {
+  message: 'Shutting down VonnOS... Thanks for stopping by.',
+  restart: 'Restart',
+} as const;
+
+// The taskbar tray's count reads "Secrets n/8" to assistive technology (PLAY-02 tracker wording).
+export const trayCount = { name: 'Secrets' } as const;

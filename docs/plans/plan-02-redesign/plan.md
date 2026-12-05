@@ -83,6 +83,17 @@
   - `links-cv.spec.ts`: the photo's axe test is split into one test per theme and size, same checks; as one test it ran 8 loads and 8 full scans in 30 s and timed out under full-suite load (once in T06, twice in T07).
 - NFR-01: the page's compressed script grew from 166,871 to 167,082 bytes (+211; the desktop layer is its own chunk, loaded only in the desktop view); CSS is 9,348 of the 10,240-byte cap.
 
+### Round 9 (2026-12-04, during T08)
+
+- Built in `src/components/desktop/DeskBar.tsx` (taskbar, VonnOS menu, goodbye screen) and `DeskBar.module.css`; `windows.ts` gains `tidy` and `reset`; `Desktop.tsx` wires task buttons, Tidy windows, the shake, shut down and Restart. Menu and shut-down wording in `src/content/desktop.ts` (`deskMenu` from the approved board, `shutDown` in the PRD's SITE-04 words; the tray count's hidden name reuses the PLAY-02 tracker word "Secrets").
+- In the ready desktop the page's taskbar is hidden (`Taskbar.module.css`) and the desktop draws its own; if the desktop never gets ready, the page's taskbar stays. The ready mark is now set in a layout effect so the two bars never show together.
+- Agent's call, for the owner to confirm: a shake is 4 turns of at least 12 px within 1.5 s while dragging a title bar; the wobble lasts 0.4 s (MOTION-03 caps it at 0.5 s) and is skipped with reduced motion.
+- Test-only files outside the ticket's list, no assertion weakened:
+  - `site-views.spec.ts`: "View as page" is clicked in the desktop's taskbar; the saved-view check uses the intro's link only (the desktop taskbar has window buttons, not section links).
+  - `desktop-windows.spec.ts`: the section-link test uses the intro's link by keyboard; the maximize check waits for `data-max` before measuring (it measured mid-render once under full-suite load).
+  - `play-sound.spec.ts`: the blocked-storage test waits for the desktop to be ready (blocked storage at 1280 px opens the desktop view, SITE-01) before clicking, then after reload; it had resolved the page bar's Sound button just before that bar was hidden (2 in 8 runs under load).
+- NFR-01: the page's compressed script went from 167,082 to 167,036 bytes (-46; the taskbar is in the desktop chunk, loaded only in the desktop view); CSS is 10,061 of the 10,240-byte cap (+713), leaving 179 bytes for T09 and T10.
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
