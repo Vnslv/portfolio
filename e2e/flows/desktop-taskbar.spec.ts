@@ -98,6 +98,21 @@ test.describe('SITE-04 desktop taskbar and menu', () => {
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
       }
+      // The tray's second row keeps together at the right: secrets, sound, theme, clock, each 5 px
+      // after the one before, the clock at the bar's right padding (plan Round 12).
+      const tray = [
+        bar(page).locator('[data-tray-count]'),
+        bar(page).getByRole('button', { name: /^Sound o(n|ff)$/ }),
+        bar(page).getByRole('button', { name: /theme$/ }),
+        bar(page).locator('time'),
+      ];
+      const boxes = [];
+      for (const el of tray) boxes.push((await el.boundingBox())!);
+      for (let i = 1; i < boxes.length; i += 1) {
+        expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width)).toBeCloseTo(5, 0);
+      }
+      const last = boxes[boxes.length - 1];
+      expect(width - (last.x + last.width)).toBeCloseTo(4, 0);
       // A window's button keeps room for its name.
       expect((await task(page, 'Welcome').boundingBox())!.width).toBeGreaterThanOrEqual(60);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

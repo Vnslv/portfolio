@@ -136,6 +136,7 @@
 - T08 review, required fix: the desktop taskbar hid the clock below 640 px, unrecorded. Owner chose: the clock shows at every width, as SITE-04 and the board have it (owner).
 - T09 review, notes: Round 10's four agent's calls are confirmed: CV.txt's summary is the profile's name, intro and about; the ticket's "award star" is the award badge in a project window; Awards opens at once behind a window an address opens; `work-projects.spec.ts` runs in the page view only, as Tests First 5 asks (owner).
 - T10 review, question: how the desktop view meets NFR-08 acceptance 2 ("visible ... before any animation") while the page stays hidden until the desktop is ready (Round 11). Owner's reading: it meets it, because no content waits on an animation to finish: the page shows the moment the desktop is ready, Intro.exe has no animation, and without JavaScript, or if the desktop never loads, all content shows (within 2 s). No code or PRD change (owner).
+- PR #45 review, note: below 640 px the tray's controls spread across the second row, because the sound and theme slots keep `margin-left: auto` from the one-row bar. Owner asked for the fix: on phones the tray keeps them together at the right, 5 px apart, the clock at the bar's right padding. In `DeskBar.module.css`; the phone test in `desktop-taskbar.spec.ts` checks the gaps (owner).
 
 ### Earlier decisions
 

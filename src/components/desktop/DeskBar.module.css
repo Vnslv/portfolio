@@ -192,4 +192,9 @@
     align-items: center;
     justify-content: flex-end;
   }
+
+  /* The sound and theme slots push right in the one-row bar; here the tray keeps them together. */
+  .bar .tray > * {
+    margin-left: 0;
+  }
 }
