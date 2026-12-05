@@ -8,7 +8,10 @@ const BLOCKED =
 const NOT_SAVED = 'warning: sound: could not save the choice, so it lasts for this page view only';
 const CHIME_NOTES = 4;
 
-const sound = (page: Page) => page.getByRole('button', { name: 'Sound' });
+// The toggle's name says the state it switches to, as the theme toggle's does (owner, plan 02
+// review): 'Sound on' while off, 'Sound off' while on, with no pressed state to contradict it. Its
+// visible text stays 'Sound', which the name contains (WCAG 2.5.3), so the phone taskbar fits.
+const sound = (page: Page) => page.getByRole('button', { name: /^Sound (on|off)$/ });
 const theme = (page: Page) => page.getByRole('button', { name: /^(Dark|Light) theme$/ });
 
 // Counts the notes the page asks the browser to play, without changing what it does.
@@ -37,9 +40,11 @@ test.describe('PLAY-03 sound', () => {
     for (const width of [390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
-      await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+      await expect(sound(page)).toHaveAccessibleName('Sound on');
       const bar = page.getByRole('navigation', { name: 'Taskbar' });
-      await expect(bar.getByRole('button', { name: 'Sound' })).toBeVisible();
+      await expect(bar.getByRole('button', { name: 'Sound on', exact: true })).toBeVisible();
+      await expect(sound(page)).not.toHaveAttribute('aria-pressed');
+      await expect(sound(page)).toHaveText('Sound');
       const s = await sound(page).boundingBox();
       const t = await theme(page).boundingBox();
       const b = await bar.boundingBox();
@@ -57,24 +62,24 @@ test.describe('PLAY-03 sound', () => {
   }) => {
     await countNotes(page);
     await page.goto('/');
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound(page)).toHaveAccessibleName('Sound on');
     expect(await notes(page)).toBe(0);
 
     await sound(page).focus();
     await page.keyboard.press('Enter');
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound(page)).toHaveAccessibleName('Sound off');
     expect(await notes(page)).toBe(CHIME_NOTES);
 
     await page.reload();
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound(page)).toHaveAccessibleName('Sound off');
 
     await sound(page).focus();
     await page.keyboard.press('Space');
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound(page)).toHaveAccessibleName('Sound on');
     // Turning it off plays nothing.
     expect(await notes(page)).toBe(0);
     await page.reload();
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound(page)).toHaveAccessibleName('Sound on');
   });
 
   test('the site has no audio files and no audio elements', async ({ page }) => {
@@ -85,7 +90,7 @@ test.describe('PLAY-03 sound', () => {
     });
     await page.goto('/');
     await sound(page).click();
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound(page)).toHaveAccessibleName('Sound off');
     await expect(page.locator('audio')).toHaveCount(0);
     expect(media).toEqual([]);
   });
@@ -105,13 +110,13 @@ test.describe('PLAY-03 sound', () => {
     // (SITE-01), whose own taskbar takes over once ready (SITE-04): wait for it before clicking.
     const ready = page.locator('html[data-desktop-ready]');
     await expect(ready).toHaveCount(1, { timeout: 10_000 });
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound(page)).toHaveAccessibleName('Sound on');
     await sound(page).click();
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound(page)).toHaveAccessibleName('Sound off');
     expect(warnings.filter((w) => w.includes('sound:'))).toEqual([BLOCKED, NOT_SAVED]);
     await page.reload();
     await expect(ready).toHaveCount(1, { timeout: 10_000 });
-    await expect(sound(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound(page)).toHaveAccessibleName('Sound on');
   });
 
   test('NFR-04: no axe violations with sound off and on, in both themes', async ({ page }) => {
@@ -121,7 +126,7 @@ test.describe('PLAY-03 sound', () => {
       await expect(sound(page)).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await sound(page).click();
-      await expect(sound(page)).toHaveAttribute('aria-pressed', 'true');
+      await expect(sound(page)).toHaveAccessibleName('Sound off');
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await sound(page).click();
     }

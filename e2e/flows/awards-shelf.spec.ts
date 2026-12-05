@@ -3,7 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { awards } from '../../src/content/awards';
 import { awardsToShow } from '../../src/lib/awards';
 
-// AWARD-04, MOTION-02 (trophy confetti) and PLAY-02 trigger 6, in the page view.
+// AWARD-04, MOTION-02 (trophy confetti), PLAY-02 trigger 6 and PLAY-03 (the trophy fanfare), in
+// the page view.
 const shown = awardsToShow(awards);
 const shelf = (page: Page) => page.locator('#awards [data-shelf]');
 const trophies = (page: Page) => shelf(page).getByRole('button');
@@ -73,6 +74,50 @@ test.describe('AWARD-04 trophy shelf', () => {
     await expect(page.locator('[data-secret-toast]')).toContainText('Trophy hunter');
     await trophies(page).first().click();
     await expect(tracker(page)).toHaveText('Secrets 1/8');
+  });
+
+  test('PLAY-03: with sound on each press plays the fanfare, once even when it finds the secret; off, none', async ({
+    page,
+  }) => {
+    // Counts every note the page starts, as play-secrets.spec.ts does.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __notes: number };
+      w.__notes = 0;
+      const original = Object.getOwnPropertyDescriptor(
+        BaseAudioContext.prototype,
+        'createOscillator',
+      )!.value as (this: BaseAudioContext) => OscillatorNode;
+      BaseAudioContext.prototype.createOscillator = function (this: BaseAudioContext) {
+        w.__notes += 1;
+        return original.call(this);
+      };
+    });
+    const notes = () => page.evaluate(() => (window as unknown as { __notes: number }).__notes);
+
+    // Sound off (the first visit): a press is silent.
+    await open(page);
+    await trophies(page).first().click();
+    await expect(highlighted(page)).toHaveCount(1);
+    expect(await notes()).toBe(0);
+
+    // Sound on: one press plays one fanfare.
+    // A reload, since going to the same address with its #awards only moves within the page.
+    await page.evaluate(() => localStorage.setItem('sound', 'on'));
+    await page.reload();
+    await expect(trophies(page).first()).toBeEnabled();
+    await expect(tracker(page)).toBeVisible();
+    await trophies(page).first().click();
+    await expect.poll(notes).toBeGreaterThan(0);
+    const fanfare = await notes();
+    for (let i = 1; i < shown.length - 1; i += 1) {
+      await trophies(page).nth(i).click();
+      await expect.poll(notes).toBe(fanfare * (i + 1));
+    }
+    // The press that finds Trophy hunter plays it once (the secret's toast), not twice. A press's own
+    // fanfare starts in its click handler, so it has started by the time the toast shows.
+    await trophies(page).last().click();
+    await expect(page.locator('[data-secret-toast]')).toContainText('Trophy hunter');
+    await expect.poll(notes).toBe(fanfare * shown.length);
   });
 
   test('NFR-08: with reduced motion, no hop and no confetti; the highlight still shows', async ({
