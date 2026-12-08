@@ -494,6 +494,9 @@ test.describe('MOTION-01 the opening', () => {
     { failing: 'only the confetti flag is unreadable', block: blockConfettiRead, windows: [4, 0] },
   ]) {
     test(`error: when ${failing} it plays, and warns once on each load`, async ({ page }) => {
+      // With the store blocked no saved view can be read, so the width picks it (SITE-01): a
+      // phone opens the page view, whose opening this is (MOTION-01).
+      await page.setViewportSize(phone);
       const said = listen(page);
       await page.addInitScript(block);
       await record(page);

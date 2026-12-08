@@ -42,22 +42,23 @@
   gap: 10px;
 }
 
-/* MOTION-01: on the first view of a visit the windows after Welcome open one after the other. They
-   are all visible from the start, and only widen, so no scroll position moves. Welcome is still. */
+/* MOTION-01: in the page view, on the first view of a visit the windows after Welcome open one after
+   the other. They are all visible from the start, and only widen, so no scroll position moves.
+   Welcome is still. The desktop view's opening is its windows popping in, so this never plays there. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-opening]) .main > section ~ section {
+  :global(html[data-opening]:not([data-view='desktop'])) .main > section ~ section {
     animation: open 0.4s steps(4) 0.13s backwards;
   }
 
-  :global(html[data-opening]) .main > :nth-child(3) {
+  :global(html[data-opening]:not([data-view='desktop'])) .main > :nth-child(3) {
     animation-delay: 0.26s;
   }
 
-  :global(html[data-opening]) .main > :nth-child(4) {
+  :global(html[data-opening]:not([data-view='desktop'])) .main > :nth-child(4) {
     animation-delay: 0.39s;
   }
 
-  :global(html[data-opening]) .main > :nth-child(5) {
+  :global(html[data-opening]:not([data-view='desktop'])) .main > :nth-child(5) {
     animation-delay: 0.52s;
   }
 }

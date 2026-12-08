@@ -85,6 +85,24 @@ test.describe('SITE-04 desktop windows', () => {
     await expect(note).toContainText(`${stickyNote.hurry} ${stickyNote.switchLabel}`);
   });
 
+  test('MOTION-01: in the desktop view the opening is the pop alone; the page view squeeze never plays', async ({
+    page,
+  }) => {
+    // MOTION-01: the page view opens with a startup box, the desktop view "as the windows pop
+    // into place". On the first view of a visit, once Awards has popped in, no window moves and
+    // its title-bar buttons are their full 24 px (SITE-04, NFR-04 target size).
+    await openDesktop(page);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-opening'))).toBe(
+      true,
+    );
+    for (const id of ['welcome', 'awards']) {
+      expect(await win(page, id).evaluate((el) => el.getAnimations().length)).toBe(0);
+    }
+    for (const name of ['Minimize', 'Maximize', 'Close'] as const) {
+      expect((await control(page, 'awards', name).boundingBox())!.width).toBe(24);
+    }
+  });
+
   test('the icons are the five sections, a window pops in at most 0.5 s and the order stays', async ({
     page,
   }) => {
