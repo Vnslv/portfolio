@@ -138,6 +138,10 @@
 - T10 review, question: how the desktop view meets NFR-08 acceptance 2 ("visible ... before any animation") while the page stays hidden until the desktop is ready (Round 11). Owner's reading: it meets it, because no content waits on an animation to finish: the page shows the moment the desktop is ready, Intro.exe has no animation, and without JavaScript, or if the desktop never loads, all content shows (within 2 s). No code or PRD change (owner).
 - PR #45 review, note: below 640 px the tray's controls spread across the second row, because the sound and theme slots keep `margin-left: auto` from the one-row bar. Owner asked for the fix: on phones the tray keeps them together at the right, 5 px apart, the clock at the bar's right padding. In `DeskBar.module.css`; the phone test in `desktop-taskbar.spec.ts` checks the gaps (owner).
 
+### Round 13 (2026-12-08, after the stack merged)
+
+- Flaky CI test, fixed: `quality-views.spec.ts` (desktop view, axe) failed in CI four times during the merges, with each title-bar button of Awards 21.6 px wide (24 × 0.9). Cause: the page view's opening (`open`, `scaleX(0.9)` on the windows after Welcome, `src/app/page.module.css`) applied whenever `data-opening` was set, so in the desktop view it played again as soon as a window's pop ended, within the 2 s opening. MOTION-01 gives the desktop view its own opening, "as the windows pop into place". Owner asked for the fix: the squeeze is scoped to `html[data-opening]:not([data-view='desktop'])`. New test in `desktop-windows.spec.ts`; `motion.spec.ts`'s three store-blocked tests now set a phone width, because with the store blocked no saved view is read and the default 1280 px opens the desktop view, so they counted the bug (owner).
+
 ### Earlier decisions
 
 - Earlier decisions this plan builds on: the design and its rounds in [first-look.md](../../design/first-look.md) (Redesign Decisions), [ADR 0002](../../adr/0002-desktop-layer.md), and the design brief's "Desktop view and playground" section.
