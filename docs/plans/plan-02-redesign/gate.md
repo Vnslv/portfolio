@@ -13,7 +13,7 @@
   - [ ] Error logging: not in scope (NFR-05 is plan 03).
 - [ ] Lighthouse passes for phones (page view) and desktop settings (desktop view) on the preview deploy (NFR-01).
 - [ ] The owner has tried both views on a phone and a laptop.
-- [ ] Independent review in a fresh session: owed.
+- [x] Independent review in a fresh session: T01: not passed, 0 blockers, 1 required fix (2026-12-05); T02: passed, 0 blockers, 0 required fixes (2026-12-05); T03: passed, 0 blockers, 0 required fixes (2026-12-05); T05: not passed, 0 blockers, 1 required fix (2026-12-05); T04: not passed, 0 blockers, 1 required fix (2026-12-05); T07: not passed, 0 blockers, 1 required fix (2026-12-05); T06: not passed, 0 blockers, 1 required fix (2026-12-05); T08: not passed, 1 blocker, 1 required fix (2026-12-05); T09: passed, 0 blockers, 0 required fixes (2026-12-05); T10: passed, 0 blockers, 0 required fixes (2026-12-05); PR #45 review fixes: passed, 0 blockers, 0 required fixes (2026-12-05).
 - [ ] Verified SHA: owed
 - [ ] Owner accepts the redesign: owed
 

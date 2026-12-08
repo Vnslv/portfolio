@@ -176,14 +176,16 @@ export function DeskBar({
           </button>
         ))}
       </div>
-      <span className={styles.count} data-tray-count="">
-        <Trophy kind="cup" size={16} />
-        <span className={styles.sr}>{trayCount.name} </span>
-        {found?.length ?? 0}/{SECRET_IDS.length}
-      </span>
-      <SoundToggle />
-      <ThemeToggle />
-      <time className={styles.clock}>{clock}</time>
+      <div className={styles.tray}>
+        <span className={styles.count} data-tray-count="">
+          <Trophy kind="cup" size={16} />
+          <span className={styles.sr}>{trayCount.name} </span>
+          {found?.length ?? 0}/{SECRET_IDS.length}
+        </span>
+        <SoundToggle />
+        <ThemeToggle />
+        <time className={styles.clock}>{clock}</time>
+      </div>
     </nav>
   );
 }
