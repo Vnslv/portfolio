@@ -4,7 +4,7 @@
 
 **PRD IDs:** PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07
 
-**Outcome:** the site is live on Vercel's free plan at a free vercel.app address, counting visits with Vercel Web Analytics, reporting errors to Sentry, with a privacy note in Links, after a 50-visitor load test on a preview passed. Launch is the owner updating the `production` branch.
+**Outcome:** the site is live on Vercel's free plan at a free vercel.app address, counting visits with Vercel Web Analytics, reporting errors to Sentry, with a privacy note in Links, after a 50-visitor load test on a preview passed. Production deploys from `main` (owner, Round 6); the gate passing is the launch.
 
 ## Decisions
 
@@ -47,6 +47,10 @@
 
 - ESLint's type-aware rules could not parse `e2e/load/home.js` (not in the TypeScript project; a k6 script imports k6's own modules). Owner chose: add `e2e/load/**` to `eslint.config.mjs`'s ignores, beside the kit folders; Prettier still formats it and k6 checks it when it runs (owner). `eslint.config.mjs` is outside ticket 04's list.
 - Builder calls: `grafana/setup-k6-action` is pinned to v1.3.0 (`c47136d33d365efbeb9ae7266908b5dcf98cdece`, its latest release); the address and the secret reach k6 as environment variables, never pasted into the run line; the script accepts only an https origin.
+
+### Round 6 (2026-12-09, at the gate)
+
+- Production follows `main`, not a separate `production` branch: Vercel's production branch was never changed from `main`, so https://vonn-salve.vercel.app already serves the redesign from `main` (checked 2026-12-09). Owner chose to keep it. This replaces Round 1's `production` branch: the site went live before the load test, and every merge to `main` now deploys to production at once. The load test still runs against a preview. The gate's launch item becomes the owner's word that the gate passed, with the verified SHA being `main`'s at that time (owner).
 
 ## Design Spec
 
