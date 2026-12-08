@@ -17,7 +17,7 @@ const view = (page: Page) => page.evaluate(() => document.documentElement.datase
 const ready = (page: Page) =>
   page.evaluate(() => 'desktopReady' in document.documentElement.dataset);
 const saved = (page: Page) => page.evaluate(() => localStorage.getItem('view'));
-// The intro's switch; the taskbar has one too from 900 px.
+// The intro's switch; the taskbar has one too from 1000 px (owner, plan Round 7).
 const introSwitch = (page: Page) => page.locator('#welcome [data-view-slot] button');
 
 // The desktop layer's script is the one that sets the ready mark; it is told apart by that.
@@ -54,7 +54,7 @@ test.describe('SITE-01 two views', () => {
     await page.waitForLoadState('load');
     expect(chunks).toEqual([]);
     expect(await ready(page)).toBe(false);
-    // The taskbar's switch shows only from 900 px.
+    // The taskbar's switch shows only from 1000 px (owner, plan Round 7).
     await expect(page.locator('nav [data-view-slot] button')).toBeHidden();
 
     await introSwitch(page).click();

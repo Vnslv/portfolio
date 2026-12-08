@@ -64,7 +64,7 @@ test.describe('NFR-05 Sentry loader', () => {
     const asked: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await withSentryTags(page);
-    await page.route(/js.sentry-cdn.com/, async (route) => {
+    await page.route(/^https:\/\/js\.sentry-cdn\.com\//, async (route) => {
       asked.push(route.request().url());
       await route.abort();
     });
