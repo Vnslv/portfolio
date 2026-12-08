@@ -33,15 +33,15 @@
 - Ticket detail: a native `<details>` with the summary "Privacy" at the end of the Links window, after the link row, in both views, readable without JavaScript; the window's existing text styles; NFR-04 holds (axe, keyboard).
 - Ticket detail: the wording is the owner-approved text in `src/content/privacy.ts`, copied exactly. The owner approved it on 2026-12-05.
 
-## Privacy Wording (approved by the owner, 2026-12-05)
+## Privacy Wording (approved by the owner, 2026-12-05; paragraph 3 amended by the owner the same day to name the confetti flag)
 
 Summary: **Privacy**
 
 1. Visits are counted with Vercel Web Analytics: the page, the site you came from, and your browser, operating system, device type and country. It sets no cookies and keeps nothing that identifies you.
 2. If something breaks, Sentry gets an error report: the error, the page, and your browser and operating system. Your IP address is not stored.
-3. Your device keeps your theme, view, sound setting and the secrets you've found, plus whether the opening has played in this tab. None of it is sent anywhere.
+3. Your device keeps your theme, view, sound setting and the secrets you've found, plus whether the opening and confetti have played in this tab. None of it is sent anywhere.
 
-Facts behind it: Vercel Web Analytics uses no cookies and stores anonymized, aggregated data ([Vercel](https://vercel.com/docs/analytics/privacy-policy)); with `sendDefaultPii` off Sentry's browser SDK sends no IP address ([Sentry](https://docs.sentry.io/platforms/javascript/data-management/data-collected__v10.x)), and the owner turns on "Prevent Storing of IP Addresses" (gate); the device keys are `theme`, `view`, `sound` and `secrets` in `localStorage`, and the opening flags in `sessionStorage` (`src/lib/*.ts`, `src/components/Motion.tsx`).
+Facts behind it: Vercel Web Analytics uses no cookies and stores anonymized, aggregated data ([Vercel](https://vercel.com/docs/analytics/privacy-policy)); with `sendDefaultPii` off Sentry's browser SDK sends no IP address ([Sentry](https://docs.sentry.io/platforms/javascript/data-management/data-collected__v10.x)), and the owner turns on "Prevent Storing of IP Addresses" (gate); the device keys are `theme`, `view`, `sound` and `secrets` in `localStorage`, and the `opening` and `confetti` flags in `sessionStorage` (`src/lib/*.ts`, `src/components/Motion.tsx`).
 
 ## Tests First
 

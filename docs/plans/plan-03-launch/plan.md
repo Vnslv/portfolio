@@ -39,6 +39,10 @@
   - An address that is blank, not https, or not an address renders no Sentry tag.
   - CI builds have no loader address, so the E2E check of the blocked loader puts the tags a build with an address would render into the page, from `src/lib/sentry.ts`.
 
+### Round 4 (2026-12-05, during T03)
+
+- The approved privacy note named only the opening's tab flag, but the site keeps two: `opening` and `confetti` (`src/components/Motion.tsx`). Owner amended paragraph 3 to "…plus whether the opening and confetti have played in this tab." (owner). Ticket 03 updated.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
