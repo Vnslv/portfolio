@@ -1,0 +1,7 @@
+# Advisories the CI `dependencies` job (osv-scanner) may skip, each with its reason and a date to
+# look again. The owner decides each entry (docs/issue-log.md).
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-09
+reason = "glob 7.2.3 comes only from @lhci/cli 0.16.1 (the latest) via chrome-launcher 0.13.4 and rimraf 3: a dev tool run on CI machines, not shipped. glob has no fixed 7.x release, and forcing glob 14 would break rimraf 3. Owner accepted the risk on 2026-12-09; look again by 2027-03-09 or when @lhci/cli updates."
