@@ -4,7 +4,7 @@
 
 **PRD IDs:** PRIV-01, NFR-02, NFR-03, NFR-05, NFR-06, NFR-07
 
-**Outcome:** the site is live on Vercel's free plan at a free vercel.app address, counting visits with Vercel Web Analytics, reporting errors to Sentry, with a privacy note in Links, after a 50-visitor load test on a preview passed. Launch is the owner updating the `production` branch.
+**Outcome:** the site is live on Vercel's free plan at a free vercel.app address, counting visits with Vercel Web Analytics, reporting errors to Sentry, with a privacy note in Links, after a 50-visitor load test on a preview passed. Production deploys from `main` (owner, Round 7); the gate passing is the launch.
 
 ## Decisions
 
@@ -62,6 +62,11 @@ The owner asked for a better-looking site, kept VonnOS (direction "polish", not 
 Not changed: the projects (owner), the tool letter tiles (owner decision C2, 2026-11-26). The owner will send a new profile photo; it goes in when it arrives.
 
 Found while building: once Awards sat in its new place, its second award row came into view as the window opened, and the reveal treated that as the visitor reaching it, ending the opening early (`desktop-windows.spec.ts` MOTION-01 test, red 6 of 6). Content a desktop window shows as it pops open now stays still (`src/components/Motion.tsx`), as MOTION-01 already describes.
+
+### Round 7 (2026-12-09, at the gate)
+
+- Production follows `main`, not a separate `production` branch: Vercel's production branch was never changed from `main`, so https://vonn-salve.vercel.app already serves the redesign from `main` (checked 2026-12-09). Owner chose to keep it. This replaces Round 1's `production` branch: the site went live before the load test, and every merge to `main` now deploys to production at once. The load test still runs against a preview. The gate's launch item becomes the owner's word that the gate passed, with the verified SHA being `main`'s at that time (owner).
+- Numbered 7 because the polish round (Round 6) reached `main` first. Seen again on 2026-12-23: merging #59 deployed `fbbab73` to production at once.
 
 ## Design Spec
 
