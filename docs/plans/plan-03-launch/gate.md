@@ -9,7 +9,7 @@
 - [ ] Production gate items done and confirmed by the owner ([production checklist](../../standards/production-checklist.md#gate-items)).
 - [ ] Independent review in a fresh session: owed.
 - [ ] Verified SHA: owed
-- [ ] Promoted on the owner's word: owed (the owner updates the `production` branch from `main`).
+- [ ] Launched on the owner's word: owed (production deploys from `main`, plan Round 6; the owner confirms the gate passed).
 
 ## Production Gate Items
 
@@ -28,9 +28,9 @@ Everything the owner will supply. Each item names the file or setting that takes
 
 - [x] Approve or edit the privacy wording (approved as drafted, 2026-12-05) drafted in ticket 03: `tickets/03-privacy.md`, then `src/content/privacy.ts`.
 - [x] Accept ADR 0003: `docs/adr/0003-third-party-scripts.md` status (accepted, 2026-12-05).
-- [ ] Vercel account (Hobby) and project from the GitHub repo; production branch set to `production`: Vercel dashboard.
+- [ ] Vercel account (Hobby) and project from the GitHub repo; production branch `main` (plan Round 6): Vercel dashboard. The project exists (`vonn-salve`, team `innovaire`, live at https://vonn-salve.vercel.app); the owner confirms the team is on the Hobby plan.
 - [ ] Turn on Web Analytics for the project: Vercel dashboard.
 - [ ] Sentry account (free plan) and a Browser JavaScript project; Loader Script set to errors only; "Prevent Storing of IP Addresses" on: Sentry dashboard.
 - [ ] `NEXT_PUBLIC_SENTRY_LOADER_URL` (the Loader Script address) for Preview and Production: Vercel project environment variables.
 - [ ] Protection Bypass for Automation secret: Vercel Deployment Protection settings, saved as the GitHub Actions secret `VERCEL_AUTOMATION_BYPASS_SECRET`.
-- [ ] Create and update the `production` branch at launch: GitHub.
+- [x] ~~Create and update the `production` branch at launch: GitHub.~~ Not needed: production follows `main` (plan Round 6).
