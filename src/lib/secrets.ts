@@ -118,6 +118,26 @@ const site = createSecrets({
   },
 });
 
+// Whether the secrets list is open. The page's tracker and the desktop tray's count both open it
+// (PLAY-02, SITE-04), so the state lives here rather than in either component.
+let listOpen = false;
+const listListeners = new Set<() => void>();
+
+export function secretsListOpen(): boolean {
+  return listOpen;
+}
+
+export function setSecretsListOpen(open: boolean): void {
+  if (open === listOpen) return;
+  listOpen = open;
+  listListeners.forEach((listener) => listener());
+}
+
+export function subscribeSecretsList(listener: () => void): () => void {
+  listListeners.add(listener);
+  return () => listListeners.delete(listener);
+}
+
 export const foundSecrets = site.found;
 export const unlockSecret = site.unlock;
 export const resetSecrets = site.reset;

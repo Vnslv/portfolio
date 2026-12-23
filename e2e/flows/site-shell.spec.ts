@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { profile } from '../../src/content/profile';
 
 const IDS = ['welcome', 'awards', 'work', 'tools', 'links'];
 const LABELS = ['Welcome', 'Awards', 'Projects', 'Tools', 'Links'];
@@ -410,9 +411,10 @@ test.describe('SITE-01, SITE-02 page shell', () => {
     expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) - 1132)).toBeLessThanOrEqual(2);
   });
 
-  test('SITE-02: the browser tab title is the owner name', async ({ page }) => {
+  // Owner, polish round 1 (2026-12-23): the name and the one-line intro, for search and tabs.
+  test('SITE-02: the browser tab title is the owner name and intro', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('Vonn Salve');
+    await expect(page).toHaveTitle(`${profile.name}, ${profile.intro.toLowerCase()}`);
   });
 
   for (const path of ['/', '/no-such-page']) {

@@ -49,15 +49,20 @@ test.describe('SITE-04 desktop taskbar and menu', () => {
     expect(names[4]).toMatch(/0\/8$/);
     expect(names.slice(5, 7)).toEqual(['Sound', expect.stringMatching(/theme$/)]);
     expect(names[7]).toMatch(/^\d{1,2}:\d{2}/);
-    await expect(task(page, 'Awards')).toHaveAttribute('aria-pressed', 'true');
-    await expect(task(page, 'Welcome')).toHaveAttribute('aria-pressed', 'false');
+    // Intro.exe stays in front of Awards on load (SITE-04 acceptance 3; owner, polish round 1).
+    await expect(task(page, 'Welcome')).toHaveAttribute('aria-pressed', 'true');
+    await expect(task(page, 'Awards')).toHaveAttribute('aria-pressed', 'false');
     // The page view's taskbar is not shown in the ready desktop.
     await expect(page.getByRole('navigation', { name: 'Taskbar' })).toHaveCount(1);
 
     // A window's button: the one in front minimizes, then the button brings it back in front.
-    await task(page, 'Awards').click();
-    await expect(win(page, 'awards')).toBeHidden();
-    await expect(task(page, 'Awards')).toHaveAttribute('aria-pressed', 'false');
+    await task(page, 'Welcome').click();
+    await expect(win(page, 'welcome')).toBeHidden();
+    await expect(task(page, 'Welcome')).toHaveAttribute('aria-pressed', 'false');
+    await task(page, 'Welcome').click();
+    await expect(win(page, 'welcome')).toBeVisible();
+    await expect(task(page, 'Welcome')).toHaveAttribute('aria-pressed', 'true');
+    // Another window's button brings that window to the front.
     await task(page, 'Awards').click();
     await expect(win(page, 'awards')).toBeVisible();
     await expect(task(page, 'Awards')).toHaveAttribute('aria-pressed', 'true');

@@ -148,7 +148,10 @@ export function Desktop() {
     setOff(false);
     dispatch({ type: 'reset', id: 'welcome' });
     open('welcome', null, true);
-    if (window.innerWidth > PHONE_MAX) open('awards', null);
+    if (window.innerWidth > PHONE_MAX) {
+      open('awards', null);
+      dispatch({ type: 'focus', id: 'welcome' });
+    }
     requestAnimationFrame(() => menuButton.current?.focus());
   };
 
@@ -183,8 +186,15 @@ export function Desktop() {
     // behind it. On a phone a second window would cover Intro.exe, so only Intro opens.
     const linked = hashed();
     if (window.innerWidth > PHONE_MAX) {
-      if (first && !linked) timer = window.setTimeout(() => open('awards', null), AWARDS_AFTER_MS);
-      else open('awards', null);
+      // Intro.exe stays in front of Awards, so the intro reads in full (SITE-04 acceptance 3),
+      // unless the visitor has brought another window forward in the meantime.
+      const awards = () => {
+        const keep = front(live.current) === 'welcome';
+        open('awards', null);
+        if (keep && !linked) dispatch({ type: 'focus', id: 'welcome' });
+      };
+      if (first && !linked) timer = window.setTimeout(awards, AWARDS_AFTER_MS);
+      else awards();
     }
     openTarget(linked);
 

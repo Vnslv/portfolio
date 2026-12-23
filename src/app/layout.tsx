@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, Pixelify_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { analyticsScript } from '@/lib/analytics';
 import { sentryScripts } from '@/lib/sentry';
+import { profile } from '@/content/profile';
 import { SITE_TITLE } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
 import { viewInitScript } from '@/lib/view';
@@ -24,8 +25,14 @@ const plex = IBM_Plex_Sans({
   preload: false,
 });
 
+// Search and link previews, built only from the owner's intro and about text (SITE-02); owner,
+// polish round 1 (2026-12-23).
+const DESCRIPTION = `${profile.name}: ${profile.intro.toLowerCase()}. ${profile.about}`;
+
 export const metadata: Metadata = {
-  title: SITE_TITLE,
+  title: `${SITE_TITLE}, ${profile.intro.toLowerCase()}`,
+  description: DESCRIPTION,
+  openGraph: { title: SITE_TITLE, description: DESCRIPTION, type: 'profile' },
 };
 
 // MOTION-01: marks the first view of a visit before the first paint, so the opening neither starts

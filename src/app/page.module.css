@@ -123,11 +123,18 @@
   max-height: none;
 }
 
-/* The copyright line stays on screen at the bottom left of the desk, clear of the Secrets button. */
+/* The copyright line stays on screen at the bottom left of the desk, as a small label on the edge
+   color like the icon labels, not a bevelled box (owner, polish round 1, 2026-12-23). */
 :global(html[data-desktop-ready]) .column > footer {
   position: fixed;
   left: 12px;
-  bottom: calc(var(--bar) + 4px);
+  bottom: calc(var(--bar) + 8px);
+  border: 0;
+  box-shadow: none;
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--edge) 70%, transparent);
+  color: #fff;
+  font-size: 13px;
 }
 
 /* MOTION-01, MOTION-03: a window pops into place when it opens; closing and minimizing are at

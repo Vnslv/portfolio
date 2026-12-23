@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VonnOS polish board</title>
+<meta name="claude:search" content="A before and after board for polishing a retro pixel desktop portfolio site. Each change shows the current screenshot beside the prototype, with what changed and whether it alters a locked design decision. Ends with numbered decisions to approve. Looks like a vintage desktop with bevelled windows on a sky.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--desk:light-dark(#8fb8ee,#0c1030);--desk2:light-dark(#c9dcf7,#1b1440);--face:light-dark(#d6dfec,#222a47);--field:light-dark(#fafcff,#161c33);
+--text:light-dark(#141c2b,#eef2ff);--muted:light-dark(#3d4a61,#b9c3de);--hi:light-dark(#fff,#4a5680);--lo:light-dark(#7f8ea8,#6c7aa8);--edge:light-dark(#1c2a44,#060917);
+--title:light-dark(#1c4587,#26337d);--title2:light-dark(#2b69b0,#3b4ba3);--badge:light-dark(#b7f0d0,#7fe0b0);--note:#fff6a8;--noteText:#3a2f00;--warn:light-dark(#ffe2a8,#5a4512);--warnText:light-dark(#4a3300,#ffe2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--desk)}
+body{margin:0;color:var(--text);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;background:linear-gradient(var(--desk),var(--desk2)) fixed;overflow-x:clip;padding:24px max(16px,4vw) 48px}
+main{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+.win{background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);box-shadow:inset -1px -1px 0 var(--lo),6px 6px 0 rgb(0 0 0/22%)}
+.win>h2,.win>h1{margin:0;padding:6px 12px;background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font:700 18px/1.3 "Pixelify Sans",sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.win>h1{font-size:clamp(26px,4vw,40px);padding:10px 16px}
+.body{padding:16px 18px 20px;display:grid;gap:14px}
+p{margin:0;max-width:72ch}
+.tag{font:700 13px/1 "IBM Plex Sans",sans-serif;padding:4px 8px;background:var(--badge);color:#08351f}
+.tag.p{background:var(--warn);color:var(--warnText)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.pair.narrow{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+figure{margin:0;display:grid;gap:6px;align-content:start}
+figcaption{font:700 14px/1.2 "Pixelify Sans",sans-serif;color:var(--muted)}
+figure img{display:block;width:100%;height:auto;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--field)}
+.px img{image-rendering:pixelated}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--field);font-size:15px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--lo)}
+th{font-weight:700}
+td.bad{background:var(--warn);color:var(--warnText);font-weight:700}
+ol{margin:0;padding-left:22px;display:grid;gap:10px}
+li b{font-weight:700}
+.rec{color:var(--muted)}
+code,.mono{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.quote{background:var(--field);padding:10px 12px;border-left:4px solid var(--title2)}
+.note{background:var(--note);color:var(--noteText);border:2px solid var(--noteText);padding:12px 14px;box-shadow:4px 4px 0 rgb(0 0 0/30%)}
+.note b{font-family:"Pixelify Sans",sans-serif}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 14px;font:inherit;font-size:15px;color:var(--text);background:var(--face);border:2px solid;border-color:var(--hi) var(--edge) var(--edge) var(--hi);cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--edge) var(--hi) var(--hi) var(--edge);background:var(--field);font-weight:700}
+.tabs button:focus-visible{outline:2px solid var(--title2);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+
+<section class="win">
+<h1>VonnOS polish, round 1</h1>
+<div class="body">
+<p>You chose to keep VonnOS and polish it. Below, every screenshot on the left is the live site today and every one on the right is a working prototype of the change, built from the real code (not a mock). Nothing is committed yet. Pick at the bottom.</p>
+<div class="note"><b>Already strong:</b> all 561 browser tests and every unit test pass, and Lighthouse scores 99 to 100 for speed, accessibility and best practices on phone and desktop. The one weak score is SEO (91), fixed in change 6.</div>
+<div class="scroll"><table>
+<thead><tr><th>Lighthouse, today</th><th>Speed</th><th>Accessibility</th><th>Best practices</th><th>SEO</th><th>Largest paint</th><th>Page weight</th></tr></thead>
+<tbody>
+<tr><td>Phone (3 runs)</td><td>99 to 100</td><td>100</td><td>100</td><td class="bad">91</td><td>1.06 s</td><td>299 KB</td></tr>
+<tr><td>Desktop (3 runs)</td><td>99 to 100</td><td>100</td><td>100</td><td class="bad">91</td><td>0.75 s</td><td>307 KB</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="win" id="c1">
+<h2>1. First view: your intro is readable <span class="tag">Fixes SITE-04</span></h2>
+<div class="body">
+<p>Today the Awards window opens on top of Intro.exe and cuts your intro off mid-sentence, though the requirement says the intro is "open and readable" on load. In the prototype, Awards opens beside the intro, still overlapping its edge as the design brief asks, and Intro.exe stays in front. On wide screens the pair sits in the middle instead of hugging the left. The photo now sits beside your name rather than halfway down.</p>
+<div class="tabs" role="group" aria-label="Screen size">
+<button type="button" data-shot="desk1440" aria-pressed="true">1440 light</button>
+<button type="button" data-shot="desk1440d" aria-pressed="false">1440 dark</button>
+<button type="button" data-shot="desk1024" aria-pressed="false">1024</button>
+<button type="button" data-shot="desk1920" aria-pressed="false">1920</button>
+</div>
+<div class="pair">
+<figure><figcaption>Before</figcaption><img id="s-before" src="img/desk1440-before.jpg" width="1440" height="900" alt="Desktop view today: the Awards window covers the lower half of the intro and the photo."></figure>
+<figure><figcaption>After</figcaption><img id="s-after" src="img/desk1440-after.jpg" width="1440" height="900" alt="Prototype: the intro window is in front and fully readable, Awards opens beside it."></figure>
+</div>
+</div>
+</section>
+
+<section class="win" id="c2">
+<h2>2. Icon labels you can read over clouds <span class="tag p">Changes the design brief</span></h2>
+<div class="body">
+<p>The white labels with a thin black outline vanish when a cloud drifts behind them ("Intro.exe", "CV.txt"). The prototype puts each label on a small dark plate made from the edge colour at 55%, so it reads over sky, cloud and stars. The brief locked "white label, black outline", so this needs your yes.</p>
+<div class="pair narrow px">
+<figure><figcaption>Before</figcaption><img src="img/icons-before.png" width="220" height="1220" alt="Icon column today: labels over clouds are hard to read." style="max-width:140px"></figure>
+<figure><figcaption>After</figcaption><img src="img/icons-after.png" width="220" height="1220" alt="Icon column with label plates: every label reads." style="max-width:140px"></figure>
+</div>
+</div>
+</section>
+
+<section class="win" id="c3">
+<h2>3. The copyright line stops looking like a button <span class="tag p">Changes the design brief</span></h2>
+<div class="body">
+<p>On the desktop, "© 2026 Vonn Salve" sits in a bevelled box at the bottom left, and it looks like a stray button. The prototype gives it the same small plate as the icon labels.</p>
+<div class="pair narrow px">
+<figure><figcaption>Before</figcaption><img src="img/footer-before.png" width="520" height="140" alt="Copyright in a bevelled box."></figure>
+<figure><figcaption>After</figcaption><img src="img/footer-after.png" width="520" height="140" alt="Copyright as a small plate label."></figure>
+</div>
+</div>
+</section>
+
+<section class="win" id="c4">
+<h2>4. One secrets counter, out of the way <span class="tag p">Changes the design brief</span></h2>
+<div class="body">
+<p><b>Desktop:</b> today there are two counters, the trophy and "0/8" in the taskbar and a floating "Secrets 0/8" button at the bottom right. In the prototype the taskbar trophy opens the secrets list and the floating button is gone (visible in change 1). <b>Phone:</b> the floating button always covers the text you're reading. The prototype shrinks it to a pixel trophy and the count. Screen readers still hear "Secrets 0/8".</p>
+<div class="pair narrow">
+<figure><figcaption>Before</figcaption><img src="img/tracker-before.png" width="780" height="398" alt="Phone: a wide Secrets 0/8 button covers the award text."></figure>
+<figure><figcaption>After</figcaption><img src="img/tracker-after.png" width="780" height="398" alt="Phone: a small trophy 0/8 button covers far less."></figure>
+</div>
+</div>
+</section>
+
+<section class="win" id="c5">
+<h2>5. Trophy captions no longer break mid-word <span class="tag">Bug fix</span></h2>
+<div class="body">
+<p>On a phone "Infotechnolympics" split as "Infotechnolympi / cs". It now wraps between words, and hyphenates only if a word truly can't fit. (The little squares are the trophy confetti caught mid-fall.)</p>
+<div class="pair narrow">
+<figure><figcaption>Before</figcaption><img src="img/shelf-before.png" width="680" height="320" alt="Trophy shelf with Infotechnolympi-cs broken mid-word."></figure>
+<figure><figcaption>After</figcaption><img src="img/shelf-after.png" width="680" height="320" alt="Trophy shelf with Infotechnolympics on one line."></figure>
+</div>
+</div>
+</section>
+
+<section class="win" id="c6">
+<h2>6. Search and link previews <span class="tag">Fixes SEO 91</span></h2>
+<div class="body">
+<p>The page has no description, so Google, LinkedIn and Messenger show a bare "Vonn Salve". The prototype builds the title, description and link preview text only from your existing intro and about text, with no new facts:</p>
+<div class="quote"><span class="mono">Title: Vonn Salve, full-stack developer and project manager</span><br><span class="mono">Description: Vonn Salve: full-stack developer and project manager. BS Computer Science, University of Makati (UMak), College of Computing and Information Sciences. I build full-stack web apps and lead teams from idea to shipped product as project manager. Member of the UMak SIC Research and Development Committee.</span></div>
+</div>
+</section>
+
+<section class="win" id="c7">
+<h2>Not changed, and why</h2>
+<div class="body">
+<div class="cols">
+<p><b>Photo.</b> Waiting for the new one you're sending. I'll size it to the existing 9 by 10 frame so nothing shifts while it loads.</p>
+<p><b>Projects.</b> Left as they are, as you chose. They are still the thinnest part for a recruiter; say the word any time.</p>
+<p><b>Tool letter tiles.</b> You locked these on 2026-11-26 (option C2) because those brands' rules don't allow their logos in black. Kept.</p>
+</div>
+</div>
+</section>
+
+<section class="win" id="pick">
+<h2>Your picks</h2>
+<div class="body">
+<ol>
+<li><b>Change 1, first view.</b> <span class="rec">Recommended: yes. It fixes a broken requirement.</span></li>
+<li><b>Change 2, label plates.</b> <span class="rec">Recommended: yes. The outline alone fails over clouds.</span></li>
+<li><b>Change 3, copyright plate.</b> <span class="rec">Recommended: yes, to match 2.</span></li>
+<li><b>Change 4, one secrets counter, compact on phone.</b> <span class="rec">Recommended: yes for both halves.</span></li>
+<li><b>Change 5, caption wrapping.</b> <span class="rec">Bug fix, going in unless you object.</span></li>
+<li><b>Change 6, title and description wording.</b> <span class="rec">Recommended: approve the wording above.</span></li>
+</ol>
+<p>Once you approve, I build it properly: tests updated, full check, all browser tests, Lighthouse rerun, the design brief updated to match, then a commit on a branch for you to push.</p>
+</div>
+</section>
+
+</main>
+<script>
+{
+  const alts = {
+    desk1440: ['Desktop view today, light: the Awards window covers the intro.', 'Prototype, light: intro in front and readable.'],
+    desk1440d: ['Desktop view today, dark: the Awards window covers the intro.', 'Prototype, dark: intro in front and readable.'],
+    desk1024: ['Today at 1024 px: Awards covers most of the intro.', 'Prototype at 1024 px: intro in front, Awards peeks out behind.'],
+    desk1920: ['Today at 1920 px: both windows crowd the left, the right half is empty.', 'Prototype at 1920 px: the pair sits in the middle.'],
+  };
+  const dims = { desk1440: [1440, 900], desk1440d: [1440, 900], desk1024: [1024, 768], desk1920: [1920, 1080] };
+  const before = document.getElementById('s-before');
+  const after = document.getElementById('s-after');
+  const buttons = document.querySelectorAll('[data-shot]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.shot;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    for (const [img, side, i] of [[before, 'before', 0], [after, 'after', 1]]) {
+      img.src = `img/${k}-${side}.jpg`;
+      img.width = dims[k][0];
+      img.height = dims[k][1];
+      img.alt = alts[k][i];
+    }
+  }));
+}
+</script>
+</body>
+</html>

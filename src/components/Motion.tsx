@@ -116,8 +116,9 @@ export function Motion() {
             continue;
           }
           slides.unobserve(target);
-          // What is on the screen from the start stays as it is.
-          if (!waiting.has(target) || !moving()) continue;
+          // What is on the screen from the start stays as it is, and so does what a desktop
+          // window shows as it pops open: that is the window opening, not the visitor reaching it.
+          if (!waiting.has(target) || !moving() || target.closest('[data-pop]')) continue;
           endOpening();
           target.setAttribute('data-reveal', '');
           after(500, () => target.removeAttribute('data-reveal'));

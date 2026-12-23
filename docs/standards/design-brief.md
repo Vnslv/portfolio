@@ -1,6 +1,6 @@
 # Design Brief
 
-**Status:** Locked 2026-11-24 by the owner: direction B, File explorer. Changed by the owner 2026-11-25: see [first-look.md](../design/first-look.md). Extended by the owner 2026-12-04 for the desktop view and playground (PRD 0.7.0): direction A, Sky.
+**Status:** Locked 2026-11-24 by the owner: direction B, File explorer. Changed by the owner 2026-11-25: see [first-look.md](../design/first-look.md). Extended by the owner 2026-12-04 for the desktop view and playground (PRD 0.7.0): direction A, Sky. Polished by the owner 2026-12-23 (polish round 1, [board](../design/polish-round-1/index.html)): the changes are marked "polish round 1" below.
 
 This file holds *how* the product looks: tokens and visual rules. It never adds requirements; the PRD does.
 
@@ -73,15 +73,15 @@ Requirements: PRD 0.7.0 (SITE-01, SITE-04, AWARD-04, PLAY-01 to PLAY-04). Direct
 | `--plank` | shelf wood, light and dark grain | `#8a5a2b`, `#7a4e24` | same |
 | `--gold` | trophy and medal metal, highlight and shade | `#ffd84a`, `#d99a1e` | same |
 
-- **Desktop:** the sky background fills the screen above a 42 to 44 px taskbar. Icons run down the left edge, 86 px wide, a 38 to 40 px 12 by 12 pixel drawing over a white label with a 1 px black outline in four directions. A selected icon gets a `--title` tint at 50% and a dotted white edge.
-- **Windows (desktop):** the existing bevel, plus a 6 px offset shadow of black at 22%. Title bar buttons are 22 to 26 px bevelled squares labelled _ , □ , ×, each with an accessible name. An inactive window's title bar desaturates. Status bar 12 to 13 px in `--muted`. On load, Intro.exe at the left after the icons, the Trophy cabinet below and to its right, overlapping.
+- **Desktop:** the sky background fills the screen above a 42 to 44 px taskbar. Icons run down the left edge, 86 px wide, a 38 to 40 px 12 by 12 pixel drawing over a white label with a 1 px black outline in eight directions, on a plate of `--edge` at 70% so it keeps AA contrast over a cloud (polish round 1). A selected icon gets a `--title` tint at 50% and a dotted white edge, and its label loses the plate. The copyright line sits at the bottom left on the same plate, white 13 px, with no bevel (polish round 1).
+- **Windows (desktop):** the existing bevel, plus a 6 px offset shadow of black at 22%. Title bar buttons are 22 to 26 px bevelled squares labelled _ , □ , ×, each with an accessible name. An inactive window's title bar desaturates. Status bar 12 to 13 px in `--muted`. On load, Intro.exe at the left after the icons, the Trophy cabinet to its right and lower, overlapping its edge by at most 40 px; Intro.exe stays in front so the intro reads in full. From 1320 px wide the pair is centred on the desk (polish round 1).
 - **Sticky note:** 220 px, top right, rotated 1.5°, 2 px `--noteText` edge, 4 px shadow of black at 30%. Hidden below 640 px.
-- **Taskbar (desktop):** `--face`, 2 px `--hi` top edge. From the left: VonnOS button (Pixelify Sans 700, the Intro icon), View as page (`--badge` fill, `--badgeText`), one button per open window (current one pressed), then a sunken tray with the trophy and count, sound, theme and clock.
+- **Taskbar (desktop):** `--face`, 2 px `--hi` top edge. From the left: VonnOS button (Pixelify Sans 700, the Intro icon), View as page (`--badge` fill, `--badgeText`), one button per open window (current one pressed), then a sunken tray with the trophy and count, sound, theme and clock. The trophy and count is a button that opens the secrets list just above the bar, pressed while it is open (polish round 1).
 - **VonnOS menu:** 230 to 240 px above the VonnOS button, a 28 to 30 px vertical strip in the title gradient reading "VonnOS 26", rows of at least 40 px with 20 to 24 px icons; the hovered or focused row takes the title colors.
-- **Trophy shelf:** three columns, each a 54 to 64 px trophy or medal, placement in Pixelify Sans 700 and the hackathon in 12 to 13 px `--muted`; under them a 12 to 14 px plank in `--plank` with a lighter top and darker bottom edge. The chosen trophy's placement takes the badge colors.
+- **Trophy shelf:** three columns (captions break between words, never inside one; polish round 1), each a 54 to 64 px trophy or medal, placement in Pixelify Sans 700 and the hackathon in 12 to 13 px `--muted`; under them a 12 to 14 px plank in `--plank` with a lighter top and darker bottom edge. The chosen trophy's placement takes the badge colors.
 - **Terminal:** `--term` with `--termText`, IBM Plex Mono 600 to 700 at 13 to 14 px, echoed commands in white. Page view on phones: one line, "C:\VONN> _" with "type help", growing once the visitor types.
 - **Achievement toast:** top centre, `--term` with a 2 px `--termText` edge and a 4 px shadow; trophy at left, title in Pixelify Sans in `--termText`, count at right in mono `--gold`.
-- **Secrets button (page view):** bottom right above the taskbar, a bevelled button "Secrets n/8" that opens the list.
+- **Secrets button (page view):** bottom right above the taskbar, a bevelled button "Secrets n/8" that opens the list. Below 640 px it shows only a trophy and "n/8", its name still "Secrets n/8" (polish round 1). Not shown in the desktop view, where the tray opens the list (polish round 1).
 - **Goodbye screen:** black, Pixelify Sans 500 at 22 px in `#ffb347`, with a Restart button.
 - **Confetti:** square pixels of 4 and 6 px in `--gold`, `--badge`, `--title2`, `#ff6b8b` and white, falling with gravity; none with reduced motion set.
 
@@ -91,7 +91,7 @@ Requirements: PRD 0.7.0 (SITE-01, SITE-04, AWARD-04, PLAY-01 to PLAY-04). Direct
 - Page view: one scrolling page of fixed windows. No dragging, and no minimize, maximize, or close buttons. Desktop view (SITE-04): windows move by their title bar and have minimize, maximize and close buttons; see "Desktop view" below.
 - From 900 px wide: one centered column of at most 1040 px with no folder tree, projects are rows, and the taskbar shows every section with its icon, the current one in the title colors, and the theme toggle. Below 640 px the taskbar has a Menu button and the current section's name, which shortens with an ellipsis when space is tight; from 640 px the section buttons replace the Menu (owner, 2026-11-25; Menu dropped from 640 px for the sound toggle, owner, 2026-12-04). The sound toggle sits just left of the theme toggle (PLAY-03).
 - The theme toggle sits at the right of the taskbar and names the theme it switches to.
-- Below 640 px, award photos are 120 px wide beside their text and the profile photo is 108 by 120 px, to keep NFR-01 (owner, 2026-11-25). An award photo opens its full image.
+- Below 640 px, award photos are 120 px wide beside their text and the profile photo is 108 by 120 px, to keep NFR-01 (owner, 2026-11-25). An award photo opens its full image. From 640 px the profile photo sits level with the name, at the top of the intro (polish round 1).
 - Headings keep real capitalization (eHanda, HeronPay, UMak Kalinga).
 - Icons are original 8 by 8 pixel drawings; desktop icons, trophies and the medal are original 12 by 12 drawings. No operating system logos, icons, or artwork.
 - Content is readable without JavaScript. Image space is reserved before images load.

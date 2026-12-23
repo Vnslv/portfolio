@@ -48,6 +48,21 @@
 - ESLint's type-aware rules could not parse `e2e/load/home.js` (not in the TypeScript project; a k6 script imports k6's own modules). Owner chose: add `e2e/load/**` to `eslint.config.mjs`'s ignores, beside the kit folders; Prettier still formats it and k6 checks it when it runs (owner). `eslint.config.mjs` is outside ticket 04's list.
 - Builder calls: `grafana/setup-k6-action` is pinned to v1.3.0 (`c47136d33d365efbeb9ae7266908b5dcf98cdece`, its latest release); the address and the secret reach k6 as environment variables, never pasted into the run line; the script accepts only an https origin.
 
+### Round 6 (2026-12-23, owner feedback pass: polish round 1)
+
+The owner asked for a better-looking site, kept VonnOS (direction "polish", not a new look), and approved all six changes on the board ([polish-round-1](../../design/polish-round-1/index.html); <https://claude.ai/artifact/7jmpe9VHgwe35Yzpq4vcKn>, private). Notes, in the owner's order:
+
+1. First view: Awards opens beside Intro.exe, overlapping only its edge, and Intro.exe stays in front, so the intro reads in full on load (SITE-04 acceptance 3); on a wide screen the pair is centred. The photo sits level with the name from 640 px (SITE-02).
+2. Desktop icon labels sit on a plate of `--edge`, so they read over clouds. The board showed 55%; the build uses 70%, because 55% gives about 3.5:1 for white text over a white cloud and NFR-04 needs 4.5:1 (builder call, same look).
+3. The desktop copyright line is the same plate, not a bevelled box.
+4. One secrets counter (PLAY-02): in the desktop view the tray's count is a button that opens the list and the floating tracker is not shown; on a phone the tracker is a trophy and the count, its name still "Secrets n/8".
+5. Trophy captions break between words, never inside one (AWARD-04).
+6. The tab title is "Vonn Salve, full-stack developer and project manager" and the page gets a description and link-preview text built only from the intro and about text. This replaces the tab-title decision of plan 01, ticket 04 (owner, 2026-11-25).
+
+Not changed: the projects (owner), the tool letter tiles (owner decision C2, 2026-11-26). The owner will send a new profile photo; it goes in when it arrives.
+
+Found while building: once Awards sat in its new place, its second award row came into view as the window opened, and the reveal treated that as the visitor reaching it, ending the opening early (`desktop-windows.spec.ts` MOTION-01 test, red 6 of 6). Content a desktop window shows as it pops open now stays still (`src/components/Motion.tsx`), as MOTION-01 already describes.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
@@ -58,6 +73,7 @@ The privacy note follows the Links window on the approved board (`docs/design/bo
 - [ ] T02 Sentry Loader Script, errors only (NFR-05, NFR-09) -> tickets/02-sentry.md
 - [ ] T03 Privacy note in Links (PRIV-01) -> tickets/03-privacy.md
 - [ ] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
+- [x] Owner feedback pass, polish round 1 (SITE-02, SITE-04, AWARD-04, PLAY-02, MOTION-01, NFR-04) -> Decisions, Round 6
 
 ## Out Of Scope
 

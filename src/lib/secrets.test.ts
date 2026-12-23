@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { SECRETS_KEY, SECRET_IDS, createSecrets, parseFound } from './secrets';
+import {
+  SECRETS_KEY,
+  SECRET_IDS,
+  createSecrets,
+  parseFound,
+  secretsListOpen,
+  setSecretsListOpen,
+  subscribeSecretsList,
+} from './secrets';
 
 // PLAY-02: eight secrets, kept on the device until cleared or reset, sent nowhere.
 const BLOCKED_MESSAGE =
@@ -121,5 +129,24 @@ describe('createSecrets', () => {
     const once = secrets.found();
     secrets.unlock('terminal');
     expect(secrets.found()).toBe(once);
+  });
+});
+
+// PLAY-02, SITE-04: the page's tracker and the desktop tray's count open the same list.
+describe('the secrets list', () => {
+  afterEach(() => setSecretsListOpen(false));
+
+  it('starts closed; opening and closing tell subscribers once per change', () => {
+    const heard = vi.fn();
+    const stop = subscribeSecretsList(heard);
+    expect(secretsListOpen()).toBe(false);
+    setSecretsListOpen(true);
+    setSecretsListOpen(true);
+    expect(secretsListOpen()).toBe(true);
+    setSecretsListOpen(false);
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    setSecretsListOpen(true);
+    expect(heard).toHaveBeenCalledTimes(2);
   });
 });
