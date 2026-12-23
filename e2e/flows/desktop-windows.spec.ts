@@ -26,6 +26,26 @@ const still = (page: Page) =>
 const ready = (page: Page) =>
   expect(page.locator('html[data-desktop-ready]')).toHaveCount(1, { timeout: 10_000 });
 
+// Every element matched whose middle and corners are covered by something outside Intro.exe.
+async function uncovered(page: Page, selector: string) {
+  return page.locator(selector).evaluateAll((els) =>
+    els.flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      const points = [
+        [r.left + r.width / 2, r.top + r.height / 2],
+        [r.left + 2, r.top + 2],
+        [r.right - 2, r.top + 2],
+        [r.left + 2, r.bottom - 2],
+        [r.right - 2, r.bottom - 2],
+      ];
+      const hidden = points.some(
+        ([x, y]) => !el.closest('section')?.contains(document.elementFromPoint(x, y)),
+      );
+      return hidden ? [el.textContent?.trim().slice(0, 30) ?? el.tagName] : [];
+    }),
+  );
+}
+
 // The desktop is ready and its opening is over: Awards has opened and stopped moving.
 async function openDesktop(page: Page) {
   await page.setViewportSize(desktop);
@@ -69,13 +89,16 @@ test.describe('SITE-04 desktop windows', () => {
       (window as unknown as { openedAt?: number }).openedAt ?? NaN,
     ]);
     expect(opened - painted).toBeLessThan(2000);
-    // Awards is in front of Intro, below and to its right, overlapping.
+    // Awards is to the right of Intro and lower, overlapping its edge; Intro stays in front, so
+    // the whole intro reads (SITE-04 acceptance 3; owner, polish round 1, 2026-12-23).
     const a = await win(page, 'awards').boundingBox();
     const w = await win(page, 'welcome').boundingBox();
     expect(a!.x).toBeGreaterThan(w!.x);
     expect(a!.y).toBeGreaterThan(w!.y);
     expect(a!.x).toBeLessThan(w!.x + w!.width);
-    await expect(win(page, 'awards')).toHaveAttribute('data-front', '');
+    await expect(win(page, 'welcome')).toHaveAttribute('data-front', '');
+    await expect(win(page, 'awards')).not.toHaveAttribute('data-front', '');
+    expect(await uncovered(page, '#welcome h1, #welcome p, #welcome .button')).toEqual([]);
     // The other windows are closed, and still in the page.
     for (const id of ['work', 'tools', 'links']) await expect(win(page, id)).toBeHidden();
     // The sticky note, in the PRD's words.

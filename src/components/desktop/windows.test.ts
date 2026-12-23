@@ -151,6 +151,25 @@ describe('place', () => {
     expect(awards.x).toBeLessThan(intro.x + intro.w);
   });
 
+  // Owner, polish round 1 (2026-12-23): Awards sits beside Intro, overlapping only its edge, so
+  // the intro reads in full; on a wide screen the pair is centred on the desk.
+  it('Awards overlaps no more than the edge of Intro, at every desktop width', () => {
+    for (const width of [1280, 1440, 1920, 2560]) {
+      const intro = place('welcome', 0, { width, height: 900 });
+      const awards = place('awards', 1, { width, height: 900 });
+      expect(intro.x + intro.w - awards.x).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it('on a wide screen the opening pair is centred on the desk', () => {
+    for (const width of [1920, 2560]) {
+      const intro = place('welcome', 0, { width, height: 1080 });
+      const awards = place('awards', 1, { width, height: 1080 });
+      const middle = (intro.x + awards.x + awards.w) / 2;
+      expect(Math.abs(middle - width / 2)).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('every window fits across the screen', () => {
     for (const width of [640, 900, 1280]) {
       ids.forEach((id, i) => {

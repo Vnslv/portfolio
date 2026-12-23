@@ -33,8 +33,23 @@
     1px 0 #000,
     -1px 0 #000,
     0 1px #000,
-    0 -1px #000;
+    0 -1px #000,
+    1px 1px #000,
+    -1px -1px #000,
+    1px -1px #000,
+    -1px 1px #000;
   cursor: inherit;
+}
+
+/* The label sits on a plate of the edge color at 70% (AA over a white cloud), so it reads over clouds and stars alike
+   (owner, polish round 1, 2026-12-23). */
+.icon > span {
+  padding: 1px 4px;
+  background: color-mix(in srgb, var(--edge) 70%, transparent);
+}
+
+.icon[data-selected] > span {
+  background: none;
 }
 
 .icon[data-selected] {

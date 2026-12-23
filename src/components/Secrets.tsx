@@ -9,11 +9,15 @@ import {
   foundSecrets,
   isSecretId,
   resetSecrets,
+  secretsListOpen,
+  setSecretsListOpen,
   subscribeSecrets,
+  subscribeSecretsList,
   unlockSecret,
   type SecretId,
 } from '../lib/secrets';
 import { playSound } from '../lib/sound';
+import { Trophy as Cup } from './Icon';
 import styles from './Secrets.module.css';
 
 // A secret's toast goes by itself; the final one has a link, so it stays until closed.
@@ -67,7 +71,7 @@ function Name({ id }: { id: SecretId }) {
 // without it and no content sits behind them.
 export function Secrets() {
   const found = useSyncExternalStore(subscribeSecrets, foundSecrets, () => null);
-  const [open, setOpen] = useState(false);
+  const open = useSyncExternalStore(subscribeSecretsList, secretsListOpen, () => false);
   const [toast, setToast] = useState<Toast>(null);
   const tracker = useRef<HTMLButtonElement>(null);
 
@@ -91,8 +95,12 @@ export function Secrets() {
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return;
-    setOpen(false);
-    tracker.current?.focus();
+    setSecretsListOpen(false);
+    // Focus goes back to the control that is on screen: the tracker, or in the desktop view the
+    // tray's count, which stands in for it.
+    const tray = document.querySelector<HTMLElement>('[data-tray-count]');
+    const back = [tracker.current, tray].find((el) => el && el.getClientRects().length > 0);
+    back?.focus();
   }
 
   if (found === null) return null;
@@ -136,10 +144,12 @@ export function Secrets() {
         className={`button ${styles.tracker}`}
         aria-expanded={open}
         aria-controls="secrets-list"
-        onClick={() => setOpen(!open)}
+        onClick={() => setSecretsListOpen(!open)}
         onKeyDown={onKeyDown}
       >
-        {w.tracker} {count}/{TOTAL}
+        <Cup kind="cup" size={18} />
+        <span className={styles.word}>{w.tracker} </span>
+        {count}/{TOTAL}
       </button>
       {open && (
         <section

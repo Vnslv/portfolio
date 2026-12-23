@@ -10,7 +10,14 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { deskMenu, shutDown, trayCount, type deskIcons } from '../../content/desktop';
-import { SECRET_IDS, foundSecrets, subscribeSecrets } from '../../lib/secrets';
+import {
+  SECRET_IDS,
+  foundSecrets,
+  secretsListOpen,
+  setSecretsListOpen,
+  subscribeSecrets,
+  subscribeSecretsList,
+} from '../../lib/secrets';
 import { setView, switchLabel } from '../../lib/view';
 import { DeskIcon, Trophy } from '../Icon';
 import { SoundToggle } from '../SoundToggle';
@@ -65,6 +72,7 @@ export function DeskBar({
   const start = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const found = useSyncExternalStore(subscribeSecrets, foundSecrets, noSecrets);
+  const listOpen = useSyncExternalStore(subscribeSecretsList, secretsListOpen, () => false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(clockText()), 15_000);
@@ -177,11 +185,18 @@ export function DeskBar({
         ))}
       </div>
       <div className={styles.tray}>
-        <span className={styles.count} data-tray-count="">
+        <button
+          type="button"
+          className={styles.count}
+          data-tray-count=""
+          aria-expanded={listOpen}
+          aria-controls="secrets-list"
+          onClick={() => setSecretsListOpen(!listOpen)}
+        >
           <Trophy kind="cup" size={16} />
           <span className={styles.sr}>{trayCount.name} </span>
           {found?.length ?? 0}/{SECRET_IDS.length}
-        </span>
+        </button>
         <SoundToggle />
         <ThemeToggle />
         <time className={styles.clock}>{clock}</time>

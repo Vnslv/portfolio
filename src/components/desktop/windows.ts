@@ -117,7 +117,8 @@ export function reduce(state: WinState, action: WinAction): WinState {
 }
 
 // Where a window opens (design brief, Windows): Intro.exe at the left after the icons, the trophy
-// cabinet below and to its right, overlapping; the others cascade. Every window fits across.
+// cabinet to its right and lower, overlapping its edge (owner, polish round 1, 2026-12-23); the
+// others cascade. Every window fits across.
 const WIDTH: Record<string, number> = {
   welcome: 560,
   awards: 560,
@@ -128,10 +129,12 @@ const WIDTH: Record<string, number> = {
 };
 const AT: Record<string, [number, number]> = {
   welcome: [120, 16],
-  awards: [240, 300],
+  awards: [640, 200],
   terminal: [160, 24],
   recycle: [560, 300],
 };
+
+const OPENING_PAIR = ['welcome', 'awards'];
 
 function fit(win: Win, view: View): Win {
   const top = view.top ?? 0;
@@ -149,6 +152,9 @@ export function place(id: string, index: number, view: View): Pick<Win, 'x' | 'y
     return { x: 0, y, w: view.width, h: view.height - y - 8 };
   }
   const w = Math.min(WIDTH[id] ?? 500, view.width - 16);
-  const [x0, y0] = AT[id] ?? [150 + 30 * index, 40 + 30 * index];
+  const [ax, y0] = AT[id] ?? [150 + 30 * index, 40 + 30 * index];
+  // On a wide screen the opening pair, Intro.exe and Awards, is centred on the desk. As placed above
+  // it runs from x 120 to 1200 (Awards' right edge), so its middle is at 660.
+  const x0 = OPENING_PAIR.includes(id) ? ax + Math.max(0, Math.floor(view.width / 2 - 660)) : ax;
   return { x: Math.max(8, Math.min(x0, view.width - w - 8)), y: y0, w, h: view.height - y0 - 8 };
 }
