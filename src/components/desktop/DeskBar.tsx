@@ -192,6 +192,10 @@ export function DeskBar({
           aria-expanded={listOpen}
           aria-controls="secrets-list"
           onClick={() => setSecretsListOpen(!listOpen)}
+          // NFR-04: Escape closes the list from the count that opened it too; focus stays here.
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && listOpen) setSecretsListOpen(false);
+          }}
         >
           <Trophy kind="cup" size={16} />
           <span className={styles.sr}>{trayCount.name} </span>

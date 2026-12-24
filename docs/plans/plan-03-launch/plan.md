@@ -75,6 +75,12 @@ Found while building: once Awards sat in its new place, its second award row cam
 - The privacy note claims only what the site does at launch: no visit counts, no error reports, no cookies, requests only to the site itself, and the device paragraph unchanged. Turning analytics or Sentry on brings its sentence back in the same change, and the note is checked against the live network log again (PRIV-01).
 - Until analytics is turned on, the Vercel build still renders the analytics tag, so each live page load asks for `/_vercel/insights/script.js` and gets a 404 (seen 2026-12-23 and by the review). The page works normally (NFR-06 acceptance 2); the 404 goes when analytics is on.
 
+### Round 9 (2026-12-25, after launch: the review's tray keyboard bug)
+
+- The owner asked for the fix to the independent review's finding: in the desktop view Escape on the tray's count did not close the secrets list, and the list was 29 Tabs from the tray (5 Shift+Tabs), because it sits elsewhere in the page (NFR-04 acceptance 2, PLAY-02). Brought in by polish round 1 (Round 6, PR #59).
+- How it works now: opening the list from the tray moves focus into it; Tab goes tray, the list's controls, then the tray's next control (Sound), and Shift+Tab back the same way; Escape closes the list from the tray as well as from inside it, focus on the tray. The page view's tracker is unchanged. The bridging was the builder's choice, reported to the owner in the PR.
+- The review's other finding, Awards overlapping Intro.exe at 900 to 1279 px, is not part of this change.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
@@ -86,6 +92,7 @@ The privacy note follows the Links window on the approved board (`docs/design/bo
 - [x] T03 Privacy note in Links (PRIV-01) -> tickets/03-privacy.md
 - [x] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
 - [x] Owner feedback pass, polish round 1 (SITE-02, SITE-04, AWARD-04, PLAY-02, MOTION-01, NFR-04) -> Decisions, Round 6
+- [x] Tray keyboard fix from the gate review (PLAY-02, NFR-04) -> Decisions, Round 9
 
 ## Out Of Scope
 

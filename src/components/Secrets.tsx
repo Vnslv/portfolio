@@ -55,6 +55,15 @@ function Trophy() {
   );
 }
 
+// The controls in an element that Tab reaches, in order, leaving out hidden ones.
+function focusable(root: HTMLElement) {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((el) => el.getClientRects().length > 0);
+}
+
 function Name({ id }: { id: SecretId }) {
   const secret = secrets.find((s) => s.id === id);
   if (!secret) return null;
@@ -92,6 +101,35 @@ export function Secrets() {
     const timer = window.setTimeout(() => setToast(null), TOAST_MS);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // NFR-04: in the desktop view the list is opened from the tray's count but sits elsewhere in the
+  // page, so Tab is bridged to keep it in place for the keyboard: tray, the list, then the tray's
+  // next control (Sound), and back the same way. Opening it from the tray moves focus into it.
+  useEffect(() => {
+    if (!open) return;
+    const trayCount = document.querySelector<HTMLElement>('[data-tray-count]');
+    if (!trayCount || trayCount.getClientRects().length === 0) return;
+    const tray = trayCount;
+    if (document.activeElement === tray) document.getElementById('secrets-list')?.focus();
+    function onTab(event: globalThis.KeyboardEvent) {
+      const panel = document.getElementById('secrets-list');
+      if (event.key !== 'Tab' || !panel) return;
+      const inside = focusable(panel);
+      const bar = focusable(tray.closest('nav') ?? document.body);
+      const after = bar[bar.indexOf(tray) + 1];
+      const active = document.activeElement;
+      let to: HTMLElement | undefined;
+      if (!event.shiftKey && active === tray) to = inside[0];
+      else if (!event.shiftKey && active === inside.at(-1)) to = after;
+      else if (event.shiftKey && (active === panel || active === inside[0])) to = tray;
+      else if (event.shiftKey && active === after) to = inside.at(-1);
+      if (!to) return;
+      event.preventDefault();
+      to.focus();
+    }
+    document.addEventListener('keydown', onTab);
+    return () => document.removeEventListener('keydown', onTab);
+  }, [open]);
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return;
@@ -154,6 +192,7 @@ export function Secrets() {
       {open && (
         <section
           id="secrets-list"
+          tabIndex={-1}
           aria-labelledby="secrets-title"
           className={styles.panel}
           onKeyDown={onKeyDown}
