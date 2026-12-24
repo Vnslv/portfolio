@@ -1,15 +1,15 @@
 # Plan 03 Gate
 
-**Status:** In progress
+**Status:** Launched (2026-12-25)
 
 ## Checklist
 
 - [x] Every PRD ID in scope has a passing evidence row and an E2E flow (`e2e/flows/`), or a gate item below where its acceptance is a dashboard check. NFR-05 and NFR-06 deferred to after launch (owner, plan Round 8).
-- [ ] `ci-pass` is green on the final commit.
-- [ ] Production gate items done and confirmed by the owner ([production checklist](../../standards/production-checklist.md#gate-items)).
+- [x] `ci-pass` is green on the final commit: `ci` run 51653518583 on `2c5c63f` (main after PR #64), every job passed.
+- [x] Production gate items done and confirmed by the owner ([production checklist](../../standards/production-checklist.md#gate-items)): all ticked below, those for Web Analytics and Sentry deferred (plan Round 8); the owner signed off on 2026-12-25 ("just review and sign off").
 - [x] Independent review in a fresh session: done 2026-12-25 by a reviewer agent with a fresh context. Verdict fail, only on NFR-05, NFR-06 and the privacy note, which Round 8 then settled; `pnpm check` and all 572 E2E tests passed on `75b20c5` (evidence.md).
-- [ ] Verified SHA: owed
-- [ ] Launched on the owner's word: owed (production deploys from `main`, plan Round 7; the owner confirms the gate passed).
+- [x] Verified SHA: 2c5c63f2162aa0a543065bb1d2861ded5333b098 (main after PR #64; `ci` and `kit-selftest` passed on it, live on https://vonn-salve.vercel.app, 2026-12-25)
+- [x] Launched on the owner's word: production deploys from `main` (plan Round 7); the owner said to sign off and chose "Launch without them" (plan Round 8), then merged PR #64 on 2026-12-25.
 
 ## Production Gate Items
 
@@ -19,7 +19,7 @@
 - [x] ~~**Error logging:** a test error sent from the browser console on a preview appears in Sentry, and the report holds no secrets (NFR-05).~~ Deferred to after launch (owner, plan Round 8).
 - [x] ~~**Visit counts:** a visit to the live site appears in the Vercel Web Analytics dashboard (NFR-06 acceptance 1).~~ Deferred to after launch (owner, plan Round 8).
 - [x] ~~**Analytics tag on Vercel:** on a preview the network log shows `/_vercel/insights/script.js` loaded once; with it blocked (browser request blocking) the page works normally: all five sections, the view switch and the terminal (NFR-06 acceptance 2; owner, Round 2).~~ Deferred to after launch (owner, plan Round 8).
-- [ ] **Privacy note matches:** on the live site the browser's network log shows requests only to the site, its `/_vercel/insights/` routes and Sentry, and no cookies; the note says the same (PRIV-01 acceptance 2 and 4). At launch the note claims no analytics and no Sentry (plan Round 8); checked on the live site after this wording deploys.
+- [x] **Privacy note matches:** on the live site the browser's network log shows requests only to the site, its `/_vercel/insights/` routes and Sentry, and no cookies; the note says the same (PRIV-01 acceptance 2 and 4). At launch the note claims no analytics and no Sentry (plan Round 8); checked on the live site after this wording deployed: on `2c5c63f`, requests only to `vonn-salve.vercel.app` (its `/_vercel/insights/script.js` answers 404, so no visit is counted), no Sentry tag, 0 cookies, at 1280 and 390 px (evidence.md, 2026-12-25).
 - [x] **Non-commercial:** the site offers nothing for sale (NFR-07). Nothing for sale on the live site (evidence.md, 2026-12-23); the owner signed off on 2026-12-25.
 
 ## Owed
