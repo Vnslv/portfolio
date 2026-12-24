@@ -14,8 +14,14 @@ if (!/^https:\/\/[^/\s]+$/.test(BASE_URL)) {
 }
 const params = __ENV.BYPASS ? { headers: { 'x-vercel-protection-bypass': __ENV.BYPASS } } : {};
 
+// Only a 200 counts. Without the secret a preview answers 302 to Vercel's login, which answers 200
+// (seen 2026-12-23); followed, that redirect turned a locked preview into a passing run. So no
+// redirect is followed, and a 3xx is a failed request.
+http.setResponseCallback(http.expectedStatuses(200));
+
 // 50 virtual users for 2 minutes (NFR-02; e2e/load/README.md). Any failed request fails the run.
 export const options = {
+  maxRedirects: 0,
   vus: 50,
   duration: '2m',
   thresholds: {
