@@ -4,7 +4,7 @@
 // BYPASS is Vercel's Protection Bypass for Automation secret, sent as a header so the preview's
 // login lets the test through. It is never printed.
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 
 const BASE_URL = (__ENV.BASE_URL ?? '').trim().replace(/\/+$/, '');
 if (!/^https:\/\/[^/\s]+$/.test(BASE_URL)) {
@@ -20,6 +20,11 @@ const params = __ENV.BYPASS ? { headers: { 'x-vercel-protection-bypass': __ENV.B
 http.setResponseCallback(http.expectedStatuses(200));
 
 // 50 virtual users for 2 minutes (NFR-02; e2e/load/README.md). Any failed request fails the run.
+// Each one reads for 3 to 7 seconds between visits, as a visitor would. Without the pause the first
+// run (2026-12-24) sent 807,070 requests in 2 minutes, a large share of a free plan's monthly
+// allowance (NFR-03); with it a 2-minute run sends about 1,100 (locked) to 15,000 (open).
+const PAUSE_MIN_S = 3;
+const PAUSE_MAX_S = 7;
 export const options = {
   maxRedirects: 0,
   vus: 50,
@@ -45,4 +50,5 @@ export default function visit() {
   for (const response of responses) {
     check(response, { 'asset: 200': (r) => r.status === 200 });
   }
+  sleep(PAUSE_MIN_S + Math.random() * (PAUSE_MAX_S - PAUSE_MIN_S));
 }
