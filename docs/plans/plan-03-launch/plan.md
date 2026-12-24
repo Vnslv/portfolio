@@ -68,16 +68,23 @@ Found while building: once Awards sat in its new place, its second award row cam
 - Production follows `main`, not a separate `production` branch: Vercel's production branch was never changed from `main`, so https://vonn-salve.vercel.app already serves the redesign from `main` (checked 2026-12-09). Owner chose to keep it. This replaces Round 1's `production` branch: the site went live before the load test, and every merge to `main` now deploys to production at once. The load test still runs against a preview. The gate's launch item becomes the owner's word that the gate passed, with the verified SHA being `main`'s at that time (owner).
 - Numbered 7 because the polish round (Round 6) reached `main` first. Seen again on 2026-12-23: merging #59 deployed `fbbab73` to production at once.
 
+### Round 8 (2026-12-25, at the gate)
+
+- Launch without Vercel Web Analytics and Sentry: both are left for after launch (owner, 2026-12-25, choosing "Launch without them" when asked how the sign-off should treat them). Neither was ever turned on: the Vercel project has `webAnalytics.enabledAt` null, and `NEXT_PUBLIC_SENTRY_LOADER_URL` is unset. The code for both stays as built and tested (T01, T02).
+- NFR-05 and NFR-06 stay Approved in the PRD and are not met at launch; their gate items (error logging, visit counts, the analytics tag on a preview, Sentry's quota) are deferred, not passed.
+- The privacy note claims only what the site does at launch: no visit counts, no error reports, no cookies, requests only to the site itself, and the device paragraph unchanged. Turning analytics or Sentry on brings its sentence back in the same change, and the note is checked against the live network log again (PRIV-01).
+- Until analytics is turned on, the Vercel build still renders the analytics tag, so each live page load asks for `/_vercel/insights/script.js` and gets a 404 (seen 2026-12-23 and by the review). The page works normally (NFR-06 acceptance 2); the 404 goes when analytics is on.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
 
 ## Tasks
 
-- [ ] T01 Vercel Web Analytics script tag and ADR 0003 in force (NFR-06, NFR-09) -> tickets/01-analytics.md
-- [ ] T02 Sentry Loader Script, errors only (NFR-05, NFR-09) -> tickets/02-sentry.md
-- [ ] T03 Privacy note in Links (PRIV-01) -> tickets/03-privacy.md
-- [ ] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
+- [x] T01 Vercel Web Analytics script tag and ADR 0003 in force (NFR-06, NFR-09) -> tickets/01-analytics.md
+- [x] T02 Sentry Loader Script, errors only (NFR-05, NFR-09) -> tickets/02-sentry.md
+- [x] T03 Privacy note in Links (PRIV-01) -> tickets/03-privacy.md
+- [x] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
 - [x] Owner feedback pass, polish round 1 (SITE-02, SITE-04, AWARD-04, PLAY-02, MOTION-01, NFR-04) -> Decisions, Round 6
 
 ## Out Of Scope
