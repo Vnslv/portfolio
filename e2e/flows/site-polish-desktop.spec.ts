@@ -107,4 +107,58 @@ test.describe('SITE-04, PLAY-02 desktop polish', () => {
       await expect(page.locator('#secrets-list')).toHaveCount(0);
     });
   });
+
+  // NFR-04 acceptance 2: a keyboard pass reaches and operates the list from the tray, with real
+  // key presses only: after it starts on the tray, the test never moves focus itself.
+  test('keyboard only: the tray opens the list, Tab reaches Reset, Escape closes it', async ({
+    page,
+  }) => {
+    await openDesktop(page);
+    const list = page.locator('#secrets-list');
+    const reset = list.getByRole('button', { name: 'Reset secrets' });
+
+    await test.step('Enter on the tray opens the list and focus goes into it', async () => {
+      await tray(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(list).toBeVisible();
+      await expect(list).toBeFocused();
+    });
+
+    await test.step('the next Tab reaches Reset', async () => {
+      await page.keyboard.press('Tab');
+      await expect(reset).toBeFocused();
+    });
+
+    await test.step('Escape closes the list and focus goes back to the tray', async () => {
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+      await expect(tray(page)).toBeFocused();
+      await expect(tray(page)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    await test.step('Tab past Reset goes on to the next tray control, Sound', async () => {
+      await page.keyboard.press('Enter');
+      await expect(list).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(reset).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(list).toBeVisible();
+      await expect(bar(page).getByRole('button', { name: /^Sound/ })).toBeFocused();
+    });
+
+    await test.step('Shift+Tab back into the list, then out of it to the tray', async () => {
+      await page.keyboard.press('Shift+Tab');
+      await expect(reset).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(tray(page)).toBeFocused();
+      await expect(list).toBeVisible();
+    });
+
+    await test.step('Escape on the tray itself closes the list', async () => {
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+      await expect(tray(page)).toHaveAttribute('aria-expanded', 'false');
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  });
 });
