@@ -115,9 +115,10 @@
 }
 
 @media (min-width: 640px) {
-  /* From 640 px the photo keeps the board's 260 px column. */
+  /* From 640 px the photo keeps the board's 260 px column, giving way only when a narrow
+     desktop window would squeeze the text under 10rem and break its words. */
   .withImage {
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: minmax(0, 260px) minmax(10rem, 1fr);
     align-items: center;
   }
 
