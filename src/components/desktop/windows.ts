@@ -1,6 +1,8 @@
 // SITE-04: the state of the desktop's windows, as a pure reducer. The section elements themselves
 // stay in the page in order; this only says which are shown, where, and which is in front.
 
+import { DESKTOP_MIN } from '../../lib/view';
+
 export type Win = {
   open: boolean;
   minimized: boolean;
@@ -135,6 +137,10 @@ const AT: Record<string, [number, number]> = {
 };
 
 const OPENING_PAIR = ['welcome', 'awards'];
+// Intro.exe's left edge, how far Awards overlaps it, and the pair's span at full width.
+const INTRO_X = 120;
+const EDGE = 40;
+const PAIR_SPAN = 1200;
 
 function fit(win: Win, view: View): Win {
   const top = view.top ?? 0;
@@ -151,8 +157,18 @@ export function place(id: string, index: number, view: View): Pick<Win, 'x' | 'y
     const y = view.top ?? 0;
     return { x: 0, y, w: view.width, h: view.height - y - 8 };
   }
-  const w = Math.min(WIDTH[id] ?? 500, view.width - 16);
   const [ax, y0] = AT[id] ?? [150 + 30 * index, 40 + 30 * index];
+  // From 900 px (where the desktop view opens) to 1207 px the pair at full width would push Awards
+  // far under Intro.exe; both narrow instead, so Awards still overlaps only Intro.exe's edge
+  // (design brief, first view; owner, plan 03 Round 10). Narrower, they would be too thin to read.
+  const narrowPair = view.width >= DESKTOP_MIN && view.width < PAIR_SPAN + 8;
+  if (OPENING_PAIR.includes(id) && narrowPair) {
+    const pw = Math.floor((view.width - INTRO_X - 8 + EDGE) / 2);
+    return id === 'welcome'
+      ? { x: INTRO_X, y: y0, w: pw, h: view.height - y0 - 8 }
+      : { x: INTRO_X + pw - EDGE, y: y0, w: pw, h: view.height - y0 - 8 };
+  }
+  const w = Math.min(WIDTH[id] ?? 500, view.width - 16);
   // On a wide screen the opening pair, Intro.exe and Awards, is centred on the desk. As placed above
   // it runs from x 120 to 1200 (Awards' right edge), so its middle is at 660.
   const x0 = OPENING_PAIR.includes(id) ? ax + Math.max(0, Math.floor(view.width / 2 - 660)) : ax;

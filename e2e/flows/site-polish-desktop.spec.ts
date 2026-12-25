@@ -50,6 +50,27 @@ test.describe('SITE-04, PLAY-02 desktop polish', () => {
     });
   }
 
+  // Owner, 2026-12-25 (plan 03 Round 10): below 1208 px both opening windows narrow, so Awards
+  // still overlaps only Intro.exe's edge, and an award's text keeps at least 10rem beside its photo
+  // so its words never break.
+  for (const width of [900, 1024]) {
+    test(`at ${width} px Awards overlaps only Intro.exe's edge and its text has room`, async ({
+      page,
+    }) => {
+      await openDesktop(page, width, 760);
+      const w = (await win(page, 'welcome').boundingBox())!;
+      const a = (await win(page, 'awards').boundingBox())!;
+      expect(w.x + w.width - a.x).toBeLessThanOrEqual(40);
+      expect(a.x + a.width).toBeLessThanOrEqual(width);
+      const text = await win(page, 'awards')
+        .locator('li h3')
+        .first()
+        .evaluate((el) => el.parentElement!.getBoundingClientRect().width);
+      expect(text).toBeGreaterThanOrEqual(160);
+      await expect(win(page, 'welcome')).toHaveAttribute('data-front', '');
+    });
+  }
+
   for (const scheme of ['light', 'dark'] as const) {
     test(`${scheme}: icon labels and the copyright line keep AA contrast over a cloud`, async ({
       page,

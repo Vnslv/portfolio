@@ -154,7 +154,8 @@ describe('place', () => {
   // Owner, polish round 1 (2026-12-23): Awards sits beside Intro, overlapping only its edge, so
   // the intro reads in full; on a wide screen the pair is centred on the desk.
   it('Awards overlaps no more than the edge of Intro, at every desktop width', () => {
-    for (const width of [1280, 1440, 1920, 2560]) {
+    // From 900 px, where the desktop view opens (SITE-01); below 1208 px both windows narrow.
+    for (const width of [900, 1000, 1024, 1100, 1207, 1279, 1280, 1440, 1920, 2560]) {
       const intro = place('welcome', 0, { width, height: 900 });
       const awards = place('awards', 1, { width, height: 900 });
       expect(intro.x + intro.w - awards.x).toBeLessThanOrEqual(40);

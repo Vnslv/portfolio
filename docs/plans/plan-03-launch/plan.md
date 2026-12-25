@@ -81,6 +81,13 @@ Found while building: once Awards sat in its new place, its second award row cam
 - How it works now: opening the list from the tray moves focus into it; Tab goes tray, the list's controls, then the tray's next control (Sound), and Shift+Tab back the same way; Escape closes the list from the tray as well as from inside it, focus on the tray. The page view's tracker is unchanged. The bridging was the builder's choice, reported to the owner in the PR.
 - The review's other finding, Awards overlapping Intro.exe at 900 to 1279 px, is not part of this change.
 
+### Round 10 (2026-12-25, after launch: Awards overlap at 900 to 1207 px)
+
+- The independent review found Awards hidden under Intro.exe between 900 and 1279 px (224 px at 1024, 348 px at 900; full width resumes at 1208), against the first view in the design brief ("overlapping only its edge"). Shown a side-by-side of now and proposed at 900, 1024 and 1279 px, the owner chose "Shrink both" (2026-12-25).
+- From 900 px (`DESKTOP_MIN`, SITE-01) to 1207 px Intro.exe and Awards open at equal, narrower widths (406 px each at 900, 468 at 1024), Intro.exe at x 120 and Awards overlapping its edge by 40 px; 1208 px and wider are unchanged. Below 900 px (the desktop view only by the switch) the old placement stays, as the pair would be too thin to read.
+- The cost the owner accepted: at 900 px Intro.exe's terminal sits below the window's fold (scrolled inside it) and "Download Resume" wraps to two lines.
+- An award's photo column gives way so its text keeps at least 10rem; at 900 px the text was 98 px and broke mid-word ("Blockchai-n"). The page view keeps the 260 px photo column.
+
 ## Design Spec
 
 The privacy note follows the Links window on the approved board (`docs/design/board-A-redesign.html`): body text in the window's existing styles, a native disclosure, no new tokens. No other visual change.
@@ -93,6 +100,7 @@ The privacy note follows the Links window on the approved board (`docs/design/bo
 - [x] T04 k6 load test and manual workflow (NFR-02) -> tickets/04-load-test.md
 - [x] Owner feedback pass, polish round 1 (SITE-02, SITE-04, AWARD-04, PLAY-02, MOTION-01, NFR-04) -> Decisions, Round 6
 - [x] Tray keyboard fix from the gate review (PLAY-02, NFR-04) -> Decisions, Round 9
+- [x] Awards overlap at 900 to 1207 px from the gate review (SITE-04, AWARD-03) -> Decisions, Round 10
 
 ## Out Of Scope
 
